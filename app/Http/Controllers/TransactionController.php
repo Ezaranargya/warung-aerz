@@ -8,9 +8,23 @@ use App\Models\TransactionDetail;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class TransactionController extends Controller
 {
+    /**
+     * ✅ Helper: Generate unique transaction code
+     */
+    private function generateUniqueTransactionCode()
+    {
+        do {
+            // Format: TRX-YYYYMMDD-XXXXXX (random 6 characters)
+            $code = 'TRX-' . date('Ymd') . '-' . strtoupper(Str::random(6));
+        } while (Transaction::where('transaction_code', $code)->exists());
+        
+        return $code;
+    }
+
     /**
      * ✅ UPDATED: Display all transactions with role-based access
      */
@@ -50,7 +64,7 @@ class TransactionController extends Controller
     }
 
     /**
-     * ✅ Method untuk menyimpan transaksi (single product)
+     * ✅ Method untuk menyimpan transaksi (single product) - FIXED UNIQUE CODE
      */
     public function store(Request $request)
     {
@@ -69,7 +83,8 @@ class TransactionController extends Controller
                 throw new \Exception("Stok {$product->name} tidak mencukupi! Stok tersedia: {$product->stock}");
             }
 
-            $transactionCode = 'TRX-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -5));
+            // ✅ Generate UNIQUE transaction code
+            $transactionCode = $this->generateUniqueTransactionCode();
             $totalAmount = $request->total_price;
 
             // Buat transaksi
@@ -123,7 +138,7 @@ class TransactionController extends Controller
     }
 
     /**
-     * ✅ Method untuk transaksi multiple products
+     * ✅ Method untuk transaksi multiple products - FIXED UNIQUE CODE
      */
     public function storeMultiple(Request $request)
     {
@@ -137,7 +152,9 @@ class TransactionController extends Controller
         DB::beginTransaction();
         try {
             $totalAmount = 0;
-            $transactionCode = 'TRX-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -5));
+            
+            // ✅ Generate UNIQUE transaction code
+            $transactionCode = $this->generateUniqueTransactionCode();
 
             // Hitung total
             foreach ($request->products as $item) {
@@ -254,7 +271,7 @@ class TransactionController extends Controller
     }
 
     /**
-     * ✅ Method untuk menyimpan dari cart - DENGAN WALLET DEDUCTION + DISCOUNT
+     * ✅ Method untuk menyimpan dari cart - DENGAN WALLET DEDUCTION + DISCOUNT - FIXED UNIQUE CODE
      */
     public function storeCart(Request $request)
     {
@@ -274,7 +291,8 @@ class TransactionController extends Controller
             
             DB::beginTransaction();
             try {
-                $transactionCode = 'TRX-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -5));
+                // ✅ Generate UNIQUE transaction code
+                $transactionCode = $this->generateUniqueTransactionCode();
                 
                 // ✅ Ambil data diskon dari form
                 $discountPercent = $request->discount_percent ?? 0;

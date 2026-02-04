@@ -15,14 +15,13 @@
         /* Page setup untuk thermal paper 80mm */
         @page {
             size: 80mm auto;
-            margin: 0mm;
+            margin: 0;
         }
 
         body {
             font-family: 'Courier Prime', monospace;
             background-color: #F5F5F5;
             padding: 10px;
-            margin: 0;
         }
 
         .receipt-container {
@@ -158,18 +157,16 @@
             body {
                 background-color: #FFFFFF;
                 padding: 0;
-                margin: 0;
             }
 
             .receipt-container {
                 border: none;
                 width: 80mm;
                 padding: 5mm;
-                margin: 0;
             }
 
             .no-print {
-                display: none !important;
+                display: none;
             }
         }
 
@@ -189,51 +186,9 @@
         .print-button:hover {
             background-color: #0D47A1;
         }
-
-        .loading-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.7);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: white;
-            font-size: 18px;
-            z-index: 9999;
-        }
-
-        .loading-content {
-            text-align: center;
-        }
-
-        .spinner {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #0F52BA;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 15px;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
     </style>
 </head>
 <body>
-    <!-- Loading overlay -->
-    <div id="loadingOverlay" class="loading-overlay no-print">
-        <div class="loading-content">
-            <div class="spinner"></div>
-            <div>Mengirim ke printer...</div>
-        </div>
-    </div>
-
     <div class="receipt-container">
         <!-- HEADER: Logo dan info toko (center aligned) -->
         <div class="header">
@@ -304,48 +259,37 @@
         </div>
     </div>
 
-    <button class="print-button no-print" onclick="printReceipt()">
+    <button class="print-button no-print" onclick="printDirect()">
         🖨️ Print Struk
     </button>
 
     <script>
-        function printReceipt() {
-            // Tampilkan loading
-            document.getElementById('loadingOverlay').style.display = 'flex';
+        // ✅ FUNGSI PRINT LANGSUNG KE PRINTER XP-58 TANPA DIALOG
+        function printDirect() {
+            // Hapus tombol print sebelum print
+            const printButton = document.querySelector('.print-button');
+            if (printButton) {
+                printButton.style.display = 'none';
+            }
             
-            // Delay sebentar untuk memastikan loading terlihat
-            setTimeout(function() {
-                window.print();
-                
-                // Sembunyikan loading setelah print dialog
-                setTimeout(function() {
-                    document.getElementById('loadingOverlay').style.display = 'none';
-                }, 500);
+            // Print langsung
+            window.print();
+            
+            // Kembalikan tombol setelah print
+            setTimeout(() => {
+                if (printButton) {
+                    printButton.style.display = 'block';
+                }
             }, 100);
         }
-
-        // Auto print saat halaman dibuka (uncomment jika ingin auto print)
-        window.onload = function() {
-            // Cek jika ada parameter auto_print di URL
-            const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.get('auto_print') === '1') {
-                printReceipt();
-            }
+        
+        // ✅ AUTO PRINT SAAT HALAMAN DIBUKA (UNCOMMENT JIKA INGIN AUTO PRINT)
+        window.onload = function() { 
+            // Delay 500ms untuk memastikan halaman sudah render sempurna
+            setTimeout(() => {
+                printDirect();
+            }, 500);
         }
-
-        // Event listener untuk after print
-        window.addEventListener('afterprint', function() {
-            document.getElementById('loadingOverlay').style.display = 'none';
-            
-            // Redirect kembali jika ada parameter
-            const urlParams = new URLSearchParams(window.location.search);
-            const redirectUrl = urlParams.get('redirect');
-            if (redirectUrl) {
-                setTimeout(function() {
-                    window.location.href = decodeURIComponent(redirectUrl);
-                }, 500);
-            }
-        });
     </script>
 </body>
 </html>

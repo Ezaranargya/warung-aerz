@@ -8,9 +8,34 @@ use App\Models\Transaction;
 use App\Models\TransactionDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class OrderController extends Controller
 {
+    /**
+     * ✅ Helper: Generate unique order code
+     */
+    private function generateUniqueOrderCode()
+    {
+        do {
+            $code = 'ORD-' . date('Ymd') . '-' . strtoupper(Str::random(6));
+        } while (Order::where('order_code', $code)->exists());
+        
+        return $code;
+    }
+
+    /**
+     * ✅ Helper: Generate unique transaction code
+     */
+    private function generateUniqueTransactionCode()
+    {
+        do {
+            $code = 'TRX-' . date('Ymd') . '-' . strtoupper(Str::random(6));
+        } while (Transaction::where('transaction_code', $code)->exists());
+        
+        return $code;
+    }
+
     /**
      * Display all orders with filters
      */
@@ -86,6 +111,11 @@ class OrderController extends Controller
                 throw new \Exception('Order tidak ditemukan');
             }
 
+            // Cek apakah sudah pernah di-approve
+            if ($orders->first()->status === 'approved') {
+                throw new \Exception('Order ini sudah pernah di-approve');
+            }
+
             // ✅ Hitung total dan diskon
             $subtotal = $orders->sum('total_amount');
             $totalQuantity = $orders->sum('quantity');
@@ -98,8 +128,8 @@ class OrderController extends Controller
             $discountAmount = ($subtotal * $discountPercent) / 100;
             $finalTotal = $subtotal - $discountAmount;
             
-            // ✅ Buat transaksi baru di tabel transactions
-            $transactionCode = 'TRX-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -5));
+            // ✅ Buat transaksi baru di tabel transactions dengan UNIQUE CODE
+            $transactionCode = $this->generateUniqueTransactionCode();
             
             $transaction = Transaction::create([
                 'transaction_code' => $transactionCode,
