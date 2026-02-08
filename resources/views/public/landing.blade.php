@@ -244,9 +244,9 @@
 
         .carousel-banner-wrapper {
             position: relative;
-            overflow: visible; /* Show overflow to peek side slides */
+            overflow: visible;
             padding: 1rem 0;
-            margin: 0 -2rem; /* Negative margin for better edge effect */
+            margin: 0 -2rem;
         }
 
         .carousel-banner-track {
@@ -254,11 +254,11 @@
             gap: 2rem;
             transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
             will-change: transform;
-            padding: 0 calc((100% - 900px) / 2); /* Center the active slide */
+            padding: 0 calc((100% - 900px) / 2);
         }
 
         .banner-slide {
-            flex: 0 0 900px; /* Fixed width for slides */
+            flex: 0 0 900px;
             max-width: 900px;
             position: relative;
             border-radius: 20px;
@@ -268,8 +268,8 @@
             transition: all 0.4s;
             text-decoration: none;
             display: block;
-            opacity: 0.4; /* Dim side slides */
-            transform: scale(0.85); /* Scale down side slides */
+            opacity: 0.4;
+            transform: scale(0.85);
         }
 
         .banner-slide.active-slide {
@@ -622,6 +622,52 @@
             opacity: 0.95;
         }
 
+        /* ===== AUDIO PLAYER ===== */
+        .audio-player {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1000;
+        }
+
+        .audio-toggle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0F52BA 0%, #1a6dd9 100%);
+            border: none;
+            color: #FFFFFF;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(15, 82, 186, 0.4);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .audio-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(15, 82, 186, 0.6);
+        }
+
+        .audio-toggle.playing {
+            animation: pulse-audio 1.5s infinite;
+        }
+
+        @keyframes pulse-audio {
+            0%, 100% {
+                box-shadow: 0 4px 15px rgba(15, 82, 186, 0.4);
+            }
+            50% {
+                box-shadow: 0 4px 25px rgba(15, 82, 186, 0.8);
+            }
+        }
+
+        .audio-toggle.muted {
+            background: linear-gradient(135deg, #666666 0%, #999999 100%);
+        }
+
         /* ===== RESPONSIVE ===== */
         @media (max-width: 768px) {
             .header {
@@ -663,7 +709,6 @@
                 font-size: 1rem;
             }
 
-            /* Mobile carousel adjustments */
             .carousel-banner-wrapper {
                 margin: 0 -1rem;
             }
@@ -716,6 +761,17 @@
             .footer-content {
                 grid-template-columns: 1fr;
                 gap: 2rem;
+            }
+
+            .audio-player {
+                bottom: 1rem;
+                right: 1rem;
+            }
+
+            .audio-toggle {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
             }
         }
     </style>
@@ -778,15 +834,12 @@
                 
                 <div class="carousel-banner-track" id="bannerTrack">
                     @foreach($featuredProducts as $product)
-                    <a href="{{ route('public.products.show', $product->id) }}" class="banner-slide">
+                    <a href="{{ route('public.products.show', $product->id) }}" class="banner-slide" data-save-music-state>
                         @if($product->banner_image)
-                            {{-- Prioritas 1: Gunakan banner_image jika ada --}}
                             <img src="{{ asset('storage/' . $product->banner_image) }}" alt="{{ $product->name }}" class="banner-slide-image">
                         @elseif($product->image)
-                            {{-- Prioritas 2: Fallback ke image biasa --}}
                             <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="banner-slide-image">
                         @else
-                            {{-- Prioritas 3: Placeholder --}}
                             <img src="https://via.placeholder.com/1200x400/0F52BA/FFFFFF?text={{ urlencode($product->name) }}" alt="{{ $product->name }}" class="banner-slide-image">
                         @endif
                         
@@ -819,7 +872,7 @@
         <!-- Category Grid -->
         <div class="category-grid">
             @foreach($categories as $category)
-            <a href="{{ route('public.categories.show', $category->id) }}" class="category-card">
+            <a href="{{ route('public.categories.show', $category->id) }}" class="category-card" data-save-music-state>
                 @if(strtolower($category->name) == 'makanan')
                     <div class="category-icon-box" style="background-color: #FFF5E6;">
                         <i class="fas fa-hamburger" style="color: #FF6B35;"></i>
@@ -899,7 +952,20 @@
         </div>
     </footer>
 
+    <!-- Audio Player -->
+    <div class="audio-player" id="audioPlayer">
+        <button class="audio-toggle" id="audioToggle">
+            <i class="fas fa-volume-mute" id="audioIcon"></i>
+        </button>
+    </div>
+
+    <audio id="bgMusic" loop>
+        <source src="{{ asset('audio/selamat-datang.mp3') }}" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
     <script>
+        // ========== CAROUSEL FUNCTIONALITY ==========
         let currentBannerIndex = 0;
         const bannerTrack = document.getElementById('bannerTrack');
         const bannerSlides = bannerTrack.querySelectorAll('.banner-slide');
@@ -907,24 +973,20 @@
         const dotsContainer = document.getElementById('carouselDots');
         let isTransitioning = false;
 
-        // ✅ Dynamic slide width calculation
         function getSlideWidth() {
             if (window.innerWidth <= 768) {
-                return 280 + 32; // Mobile: 280px slide + 32px gap
+                return 280 + 32;
             }
-            return 900 + 32; // Desktop: 900px slide + 32px gap
+            return 900 + 32;
         }
 
-        // ✅ DUPLICATE SLIDES untuk infinite seamless loop
         bannerSlides.forEach(slide => {
             const clone = slide.cloneNode(true);
             bannerTrack.appendChild(clone);
         });
 
-        // Get all slides after duplication
         const allSlides = bannerTrack.querySelectorAll('.banner-slide');
 
-        // Create dots (hanya untuk slide original)
         for (let i = 0; i < totalSlides; i++) {
             const dot = document.createElement('div');
             dot.className = 'carousel-dot';
@@ -934,7 +996,6 @@
         }
 
         function updateBanner(instant = false) {
-            // Calculate offset based on current slide width
             const slideWidth = getSlideWidth();
             const offset = -currentBannerIndex * slideWidth;
             
@@ -946,20 +1007,17 @@
             
             bannerTrack.style.transform = `translateX(${offset}px)`;
             
-            // ✅ UPDATE ACTIVE CLASS for peek effect
             allSlides.forEach((slide, index) => {
                 slide.classList.remove('active-slide');
             });
             allSlides[currentBannerIndex].classList.add('active-slide');
             
-            // Update dots
             const dots = dotsContainer.querySelectorAll('.carousel-dot');
             const activeDotIndex = currentBannerIndex % totalSlides;
             dots.forEach((dot, index) => {
                 dot.classList.toggle('active', index === activeDotIndex);
             });
             
-            // Update navigation buttons
             document.getElementById('prevBtn').disabled = currentBannerIndex === 0;
             document.getElementById('nextBtn').disabled = false;
         }
@@ -976,7 +1034,6 @@
                 currentBannerIndex++;
                 updateBanner();
                 
-                // ✅ SEAMLESS LOOP
                 if (currentBannerIndex === totalSlides) {
                     setTimeout(() => {
                         currentBannerIndex = 0;
@@ -996,7 +1053,6 @@
             updateBanner();
         }
 
-        // ✅ AUTO-SCROLL INFINITE
         let autoPlayInterval = setInterval(() => {
             currentBannerIndex++;
             updateBanner();
@@ -1009,7 +1065,6 @@
             }
         }, 4000);
 
-        // Pause saat hover
         bannerTrack.addEventListener('mouseenter', () => {
             clearInterval(autoPlayInterval);
         });
@@ -1028,7 +1083,6 @@
             }, 4000);
         });
 
-        // Touch/swipe support
         let touchStartX = 0;
         let touchEndX = 0;
 
@@ -1050,7 +1104,6 @@
             }
         }
 
-        // Handle window resize
         let resizeTimeout;
         window.addEventListener('resize', () => {
             clearTimeout(resizeTimeout);
@@ -1059,8 +1112,102 @@
             }, 250);
         });
 
-        // Initialize
         updateBanner(true);
+
+        // ========== IMPROVED AUDIO PLAYER FUNCTIONALITY ==========
+        const bgMusic = document.getElementById('bgMusic');
+        const audioToggle = document.getElementById('audioToggle');
+        const audioIcon = document.getElementById('audioIcon');
+        let isPlaying = false;
+        let isToggling = false;
+
+        bgMusic.volume = 0.3;
+
+        // ✅ Fungsi untuk play musik
+        function playMusic() {
+            bgMusic.play().then(() => {
+                isPlaying = true;
+                audioToggle.classList.add('playing');
+                audioToggle.classList.remove('muted');
+                audioIcon.className = 'fas fa-volume-up';
+            }).catch(err => {
+                console.log('Play prevented:', err);
+            });
+        }
+
+        // ✅ Fungsi untuk pause musik
+        function pauseMusic() {
+            bgMusic.pause();
+            isPlaying = false;
+            audioToggle.classList.remove('playing');
+            audioToggle.classList.add('muted');
+            audioIcon.className = 'fas fa-volume-mute';
+        }
+
+        // ✅ Cek apakah kembali dari transaksi
+        const fromTransaction = sessionStorage.getItem('fromTransaction');
+        const wasPlaying = sessionStorage.getItem('musicWasPlaying');
+
+        if (fromTransaction === 'true' && wasPlaying === 'true') {
+            // Auto-resume musik setelah transaksi
+            console.log('🎵 Resuming music after transaction...');
+            playMusic();
+            sessionStorage.removeItem('fromTransaction');
+            sessionStorage.removeItem('musicWasPlaying');
+        } else {
+            // Logic normal untuk first visit
+            window.addEventListener('load', () => {
+                const hasAutoPlayed = localStorage.getItem('warungAerzAutoPlayed');
+                
+                if (!hasAutoPlayed) {
+                    playMusic();
+                    localStorage.setItem('warungAerzAutoPlayed', 'true');
+                } else {
+                    audioIcon.className = 'fas fa-volume-mute';
+                }
+            });
+        }
+
+        // ✅ Toggle button dengan anti-spam
+        audioToggle.addEventListener('click', (e) => {
+            e.preventDefault();
+            
+            if (isToggling) return;
+            isToggling = true;
+            
+            if (isPlaying) {
+                pauseMusic();
+            } else {
+                playMusic();
+            }
+            
+            setTimeout(() => {
+                isToggling = false;
+            }, 300);
+        });
+
+        // ✅ Simpan state musik sebelum navigasi
+        document.querySelectorAll('a[data-save-music-state], .category-button').forEach(link => {
+            link.addEventListener('click', () => {
+                if (isPlaying) {
+                    sessionStorage.setItem('musicWasPlaying', 'true');
+                } else {
+                    sessionStorage.setItem('musicWasPlaying', 'false');
+                }
+            });
+        });
+
+        // ✅ Handle browser back button (bfcache)
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) {
+                // Halaman di-restore dari cache
+                const wasPlaying = sessionStorage.getItem('musicWasPlaying');
+                if (wasPlaying === 'true' && !isPlaying) {
+                    console.log('🎵 Resuming music from bfcache...');
+                    playMusic();
+                }
+            }
+        });
     </script>
 </body>
 </html>

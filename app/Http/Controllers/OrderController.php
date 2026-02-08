@@ -69,17 +69,20 @@ class OrderController extends Controller
     }
 
     /**
-     * Display order details
+     * ✅✅ FIXED: Display order details
      */
     public function show($orderCode)
     {
-        $orders = Order::with('product')
+        $orders = Order::with(['product.category', 'approver'])
             ->where('order_code', $orderCode)
             ->get();
 
         if ($orders->isEmpty()) {
             abort(404, 'Order tidak ditemukan');
         }
+
+        // ✅ PERBAIKAN: Ambil order pertama untuk info umum
+        $firstOrder = $orders->first();
 
         // ✅ Hitung total dan diskon
         $subtotal = $orders->sum('total_amount');
@@ -93,9 +96,17 @@ class OrderController extends Controller
         }
         
         $totalAmount = $subtotal - $discount;
-        $status = $orders->first()->status;
 
-        return view('orders.show', compact('orders', 'orderCode', 'subtotal', 'discount', 'discountPercentage', 'totalAmount', 'status'));
+        return view('orders.show', compact(
+            'orders',
+            'firstOrder',      // ✅ Ditambahkan
+            'orderCode',
+            'subtotal',
+            'discount',
+            'discountPercentage',
+            'totalAmount',
+            'totalQuantity'    // ✅ Ditambahkan
+        ));
     }
 
     /**
@@ -158,7 +169,9 @@ class OrderController extends Controller
             
             // ✅ Update status order menjadi approved
             Order::where('order_code', $orderCode)->update([
-                'status' => 'approved'
+                'status' => 'approved',
+                'approved_by' => auth()->id(),
+                'approved_at' => now()
             ]);
             
             DB::commit();
@@ -200,7 +213,9 @@ class OrderController extends Controller
             // Update status to rejected
             Order::where('order_code', $orderCode)->update([
                 'status' => 'rejected',
-                'rejection_reason' => $request->rejection_reason
+                'rejection_reason' => $request->rejection_reason,
+                'approved_by' => auth()->id(),
+                'approved_at' => now()
             ]);
 
             DB::commit();

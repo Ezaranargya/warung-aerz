@@ -127,9 +127,22 @@
             gap: 1.5rem;
         }
 
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
         .form-group {
             display: flex;
             flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #333333;
+            margin-bottom: 0.5rem;
         }
 
         .form-group input,
@@ -160,6 +173,23 @@
         .form-group textarea {
             resize: vertical;
             min-height: 80px;
+        }
+
+        .helper-text {
+            font-size: 0.75rem;
+            color: #999999;
+            margin-top: 0.25rem;
+        }
+
+        .unit-badge {
+            display: inline-block;
+            background-color: #E0F2FE;
+            color: #0369A1;
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
         }
 
         /* File Upload */
@@ -279,6 +309,10 @@
                 padding: 1.5rem;
             }
 
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
             .footer-content {
                 grid-template-columns: 1fr;
                 gap: 2rem;
@@ -334,6 +368,7 @@
                 <div class="form-grid">
                     <!-- Nama Barang -->
                     <div class="form-group">
+                        <label>Nama Barang *</label>
                         <input 
                             type="text" 
                             name="name" 
@@ -343,46 +378,87 @@
                         >
                     </div>
 
-                    <!-- Stok dengan Min & Max -->
-                    <div class="form-group">
-                        <input 
-                            type="number" 
-                            name="stock" 
-                            placeholder="Stok (Min: 0, Max: 10000)" 
-                            value="{{ old('stock') }}"
-                            min="0"
-                            max="10000"
-                            required
-                        >
-                        <small style="color: #666; font-size: 0.8rem; margin-top: 0.25rem;">
-                            <i class="fas fa-info-circle"></i> Stok minimum: 0, maksimum: 10.000
-                        </small>
+                    <!-- Unit & Min Order (Row) -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Satuan *</label>
+                            <select name="unit" id="unit" required>
+                                <option value="">Pilih Satuan</option>
+                                <option value="pcs" {{ old('unit') == 'pcs' ? 'selected' : '' }}>Pcs (Satuan)</option>
+                                <option value="kg" {{ old('unit') == 'kg' ? 'selected' : '' }}>Kg (Kilogram)</option>
+                                <option value="gram" {{ old('unit') == 'gram' ? 'selected' : '' }}>Gram</option>
+                                <option value="liter" {{ old('unit') == 'liter' ? 'selected' : '' }}>Liter</option>
+                                <option value="ml" {{ old('unit') == 'ml' ? 'selected' : '' }}>ML (Mililiter)</option>
+                            </select>
+                            <div class="helper-text">
+                                <i class="fas fa-info-circle"></i> 
+                                <span id="unit-help">Pilih satuan untuk produk ini</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Minimum Pembelian *</label>
+                            <input 
+                                type="number" 
+                                name="min_order" 
+                                id="min_order"
+                                placeholder="Contoh: 0.5 atau 1" 
+                                value="{{ old('min_order', 1) }}"
+                                step="0.01"
+                                min="0.01"
+                                required
+                            >
+                            <div class="helper-text">
+                                <i class="fas fa-info-circle"></i> 
+                                <span id="min-help">Minimal pembelian: 1 pcs</span>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Deskripsi -->
-                    <div class="form-group">
-                        <textarea 
-                            name="description" 
-                            placeholder="Deskripsi"
-                        >{{ old('description') }}</textarea>
-                    </div>
+                    <!-- Stok & Harga (Row) -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Stok *</label>
+                            <input 
+                                type="number" 
+                                name="stock" 
+                                id="stock"
+                                placeholder="Stok" 
+                                value="{{ old('stock') }}"
+                                min="0"
+                                step="0.01"
+                                required
+                            >
+                            <div class="helper-text">
+                                <i class="fas fa-info-circle"></i> 
+                                <span id="stock-help">Stok tersedia (bisa desimal untuk kg/liter)</span>
+                            </div>
+                        </div>
 
-                    <!-- Harga -->
-                    <div class="form-group">
-                        <input 
-                            type="number" 
-                            name="price" 
-                            placeholder="harga" 
-                            value="{{ old('price') }}"
-                            min="0"
-                            required
-                        >
+                        <div class="form-group">
+                            <label>Harga *</label>
+                            <input 
+                                type="number" 
+                                name="price" 
+                                id="price"
+                                placeholder="Harga" 
+                                value="{{ old('price') }}"
+                                min="0"
+                                step="0.01"
+                                required
+                            >
+                            <div class="helper-text">
+                                <i class="fas fa-info-circle"></i> 
+                                <span id="price-help">Harga per satuan</span>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Kategori -->
                     <div class="form-group">
+                        <label>Kategori *</label>
                         <select name="category_id" required>
-                            <option value="">Kategori</option>
+                            <option value="">Pilih Kategori</option>
                             @foreach($categories ?? [] as $category)
                                 <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
                                     {{ $category->name }}
@@ -391,8 +467,18 @@
                         </select>
                     </div>
 
+                    <!-- Deskripsi -->
+                    <div class="form-group">
+                        <label>Deskripsi (Opsional)</label>
+                        <textarea 
+                            name="description" 
+                            placeholder="Deskripsi produk"
+                        >{{ old('description') }}</textarea>
+                    </div>
+
                     <!-- Gambar Produk -->
                     <div class="form-group">
+                        <label>Gambar Produk (Opsional)</label>
                         <label class="file-upload" for="image">
                             <input type="file" id="image" name="image" accept="image/*">
                             <div class="file-upload-text">
@@ -405,18 +491,21 @@
 
                     <!-- Gambar Banner -->
                     <div class="form-group">
+                        <label>Gambar Banner (Opsional)</label>
                         <label class="file-upload" for="banner_image" style="border-color: #FF6B35;">
                             <input type="file" id="banner_image" name="banner_image" accept="image/*">
                             <div class="file-upload-text">
                                 <i class="fas fa-panorama" style="font-size: 2rem; color: #FF6B35; margin-bottom: 0.5rem;"></i>
-                                <p id="banner-name">Pilih Gambar Banner (Opsional)</p>
+                                <p id="banner-name">Pilih Gambar Banner</p>
                                 <small style="color: #999; font-size: 0.8rem;">Untuk carousel di halaman utama • Ukuran ideal: 1200x400px (max 5MB)</small>
                             </div>
                         </label>
                     </div>
                 </div>
 
-                <button type="submit" class="submit-button">Kirim</button>
+                <button type="submit" class="submit-button">
+                    <i class="fas fa-save"></i> Simpan Produk
+                </button>
             </form>
         </div>
     </main>
@@ -459,14 +548,61 @@
             }
         });
 
-        // Validasi stok
-        document.querySelector('input[name="stock"]').addEventListener('input', function(e) {
-            const value = parseInt(e.target.value);
-            if (value < 0) {
-                e.target.value = 0;
-            } else if (value > 10000) {
-                e.target.value = 10000;
+        // Unit change handler - update helper text
+        document.getElementById('unit').addEventListener('change', function(e) {
+            const unit = e.target.value;
+            const unitHelp = document.getElementById('unit-help');
+            const minHelp = document.getElementById('min-help');
+            const stockHelp = document.getElementById('stock-help');
+            const priceHelp = document.getElementById('price-help');
+            const minOrderInput = document.getElementById('min_order');
+            const stockInput = document.getElementById('stock');
+
+            let unitLabel = 'pcs';
+            let minExample = '1';
+            let stockExample = 'integer';
+
+            switch(unit) {
+                case 'kg':
+                    unitLabel = 'Kg';
+                    minExample = '0.5 atau 1';
+                    stockExample = 'desimal (contoh: 10.5 kg)';
+                    minOrderInput.value = '0.5';
+                    stockInput.step = '0.01';
+                    break;
+                case 'gram':
+                    unitLabel = 'Gram';
+                    minExample = '100 atau 250';
+                    stockExample = 'integer atau desimal';
+                    minOrderInput.value = '100';
+                    stockInput.step = '1';
+                    break;
+                case 'liter':
+                    unitLabel = 'Liter';
+                    minExample = '0.5 atau 1';
+                    stockExample = 'desimal (contoh: 5.5 liter)';
+                    minOrderInput.value = '0.5';
+                    stockInput.step = '0.01';
+                    break;
+                case 'ml':
+                    unitLabel = 'ML';
+                    minExample = '250 atau 500';
+                    stockExample = 'integer atau desimal';
+                    minOrderInput.value = '250';
+                    stockInput.step = '1';
+                    break;
+                default:
+                    unitLabel = 'Pcs';
+                    minExample = '1';
+                    stockExample = 'integer (contoh: 100 pcs)';
+                    minOrderInput.value = '1';
+                    stockInput.step = '1';
             }
+
+            unitHelp.innerHTML = `Unit: <span class="unit-badge">${unitLabel}</span>`;
+            minHelp.textContent = `Contoh: ${minExample} ${unitLabel.toLowerCase()}`;
+            stockHelp.textContent = `Stok tersedia (${stockExample})`;
+            priceHelp.textContent = `Harga per ${unitLabel.toLowerCase()}`;
         });
 
         // Success message

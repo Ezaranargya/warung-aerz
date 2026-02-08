@@ -104,6 +104,12 @@
             gap: 1.5rem;
         }
 
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
         .form-group {
             display: flex;
             flex-direction: column;
@@ -145,6 +151,17 @@
             font-size: 0.75rem;
             color: #999999;
             margin-top: 0.25rem;
+        }
+
+        .unit-badge {
+            display: inline-block;
+            background-color: #E0F2FE;
+            color: #0369A1;
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
         }
 
         .current-image {
@@ -261,6 +278,10 @@
                 padding: 1.5rem;
             }
 
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
             .footer-content {
                 grid-template-columns: 1fr;
                 gap: 2rem;
@@ -326,46 +347,80 @@
                         <div class="helper-text">Minimal 3 karakter, maksimal 100 karakter</div>
                     </div>
 
-                    <!-- Stok -->
-                    <div class="form-group">
-                        <label>Stok *</label>
-                        <input 
-                            type="number" 
-                            name="stock" 
-                            placeholder="Stok" 
-                            value="{{ old('stock', $product->stock) }}"
-                            min="0"
-                            max="999999"
-                            required
-                        >
-                        <div class="helper-text">Minimal 0, maksimal 999.999</div>
+                    <!-- Unit & Min Order (Row) -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Satuan *</label>
+                            <select name="unit" id="unit" required>
+                                <option value="">Pilih Satuan</option>
+                                <option value="pcs" {{ old('unit', $product->unit ?? 'pcs') == 'pcs' ? 'selected' : '' }}>Pcs (Satuan)</option>
+                                <option value="kg" {{ old('unit', $product->unit ?? '') == 'kg' ? 'selected' : '' }}>Kg (Kilogram)</option>
+                                <option value="gram" {{ old('unit', $product->unit ?? '') == 'gram' ? 'selected' : '' }}>Gram</option>
+                                <option value="liter" {{ old('unit', $product->unit ?? '') == 'liter' ? 'selected' : '' }}>Liter</option>
+                                <option value="ml" {{ old('unit', $product->unit ?? '') == 'ml' ? 'selected' : '' }}>ML (Mililiter)</option>
+                            </select>
+                            <div class="helper-text">
+                                <i class="fas fa-info-circle"></i> 
+                                <span id="unit-help">Unit saat ini: <span class="unit-badge">{{ $product->unit_label ?? 'Pcs' }}</span></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Minimum Pembelian *</label>
+                            <input 
+                                type="number" 
+                                name="min_order" 
+                                id="min_order"
+                                placeholder="Contoh: 0.5 atau 1" 
+                                value="{{ old('min_order', $product->min_order ?? 1) }}"
+                                step="0.01"
+                                min="0.01"
+                                required
+                            >
+                            <div class="helper-text">
+                                <i class="fas fa-info-circle"></i> 
+                                <span id="min-help">Minimal pembelian produk ini</span>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Deskripsi -->
-                    <div class="form-group">
-                        <label>Deskripsi (Opsional)</label>
-                        <textarea 
-                            name="description" 
-                            placeholder="Deskripsi produk"
-                            maxlength="500"
-                        >{{ old('description', $product->description) }}</textarea>
-                        <div class="helper-text">Maksimal 500 karakter</div>
-                    </div>
+                    <!-- Stok & Harga (Row) -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Stok *</label>
+                            <input 
+                                type="number" 
+                                name="stock" 
+                                id="stock"
+                                placeholder="Stok" 
+                                value="{{ old('stock', $product->stock) }}"
+                                min="0"
+                                step="0.01"
+                                required
+                            >
+                            <div class="helper-text">
+                                <i class="fas fa-info-circle"></i> 
+                                <span id="stock-help">Stok tersedia (bisa desimal untuk kg/liter)</span>
+                            </div>
+                        </div>
 
-                    <!-- Harga -->
-                    <div class="form-group">
-                        <label>Harga *</label>
-                        <input 
-                            type="number" 
-                            name="price" 
-                            placeholder="Harga" 
-                            value="{{ old('price', $product->price) }}"
-                            min="0"
-                            max="999999999"
-                            step="0.01"
-                            required
-                        >
-                        <div class="helper-text">Minimal Rp 0, maksimal Rp 999.999.999</div>
+                        <div class="form-group">
+                            <label>Harga *</label>
+                            <input 
+                                type="number" 
+                                name="price" 
+                                id="price"
+                                placeholder="Harga" 
+                                value="{{ old('price', $product->price) }}"
+                                min="0"
+                                step="0.01"
+                                required
+                            >
+                            <div class="helper-text">
+                                <i class="fas fa-info-circle"></i> 
+                                <span id="price-help">Harga per {{ $product->unit_label ?? 'satuan' }}</span>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Kategori -->
@@ -380,6 +435,17 @@
                                 </option>
                             @endforeach
                         </select>
+                    </div>
+
+                    <!-- Deskripsi -->
+                    <div class="form-group">
+                        <label>Deskripsi (Opsional)</label>
+                        <textarea 
+                            name="description" 
+                            placeholder="Deskripsi produk"
+                            maxlength="500"
+                        >{{ old('description', $product->description) }}</textarea>
+                        <div class="helper-text">Maksimal 500 karakter</div>
                     </div>
 
                     <!-- Gambar Produk Saat Ini -->
@@ -474,6 +540,57 @@
             if (fileName) {
                 document.getElementById('banner-file-name').textContent = fileName;
             }
+        });
+
+        // Unit change handler
+        document.getElementById('unit').addEventListener('change', function(e) {
+            const unit = e.target.value;
+            const unitHelp = document.getElementById('unit-help');
+            const minHelp = document.getElementById('min-help');
+            const stockHelp = document.getElementById('stock-help');
+            const priceHelp = document.getElementById('price-help');
+            const stockInput = document.getElementById('stock');
+
+            let unitLabel = 'Pcs';
+            let minExample = '1';
+            let stockExample = 'integer';
+
+            switch(unit) {
+                case 'kg':
+                    unitLabel = 'Kg';
+                    minExample = '0.5 atau 1';
+                    stockExample = 'desimal (contoh: 10.5 kg)';
+                    stockInput.step = '0.01';
+                    break;
+                case 'gram':
+                    unitLabel = 'Gram';
+                    minExample = '100 atau 250';
+                    stockExample = 'integer atau desimal';
+                    stockInput.step = '1';
+                    break;
+                case 'liter':
+                    unitLabel = 'Liter';
+                    minExample = '0.5 atau 1';
+                    stockExample = 'desimal (contoh: 5.5 liter)';
+                    stockInput.step = '0.01';
+                    break;
+                case 'ml':
+                    unitLabel = 'ML';
+                    minExample = '250 atau 500';
+                    stockExample = 'integer atau desimal';
+                    stockInput.step = '1';
+                    break;
+                default:
+                    unitLabel = 'Pcs';
+                    minExample = '1';
+                    stockExample = 'integer (contoh: 100 pcs)';
+                    stockInput.step = '1';
+            }
+
+            unitHelp.innerHTML = `Unit: <span class="unit-badge">${unitLabel}</span>`;
+            minHelp.textContent = `Contoh: ${minExample} ${unitLabel.toLowerCase()}`;
+            stockHelp.textContent = `Stok tersedia (${stockExample})`;
+            priceHelp.textContent = `Harga per ${unitLabel.toLowerCase()}`;
         });
 
         // Success message

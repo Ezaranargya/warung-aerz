@@ -33,9 +33,6 @@
         }
 
         .page-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
             margin-bottom: 2rem;
         }
 
@@ -43,6 +40,7 @@
             font-size: 1.75rem;
             font-weight: 600;
             color: #000000;
+            margin-top: 0.5rem;
         }
 
         .badge {
@@ -67,6 +65,15 @@
             padding: 0.2rem 0.5rem;
             border-radius: 10px;
             margin-left: 0.25rem;
+        }
+
+        /* Style untuk tombol kembali */
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            font-weight: 600;
         }
     </style>
 </head>
@@ -98,6 +105,9 @@
 
     <div class="container-fluid px-4">
         <div class="page-header">
+            <a href="{{ route('dashboard') }}" class="btn btn-primary btn-back">
+                <i class="fas fa-arrow-left"></i> Kembali
+            </a>
             <h1 class="page-title">
                 <i class="fas fa-shopping-cart"></i> Kelola Pesanan
             </h1>

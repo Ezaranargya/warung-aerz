@@ -128,6 +128,21 @@
             align-items: center;
         }
 
+        /* CUSTOMER SECTION */
+        .customer-section {
+            margin-bottom: 15px;
+            font-size: 10px;
+            border-bottom: 1px dashed #000000;
+            padding-bottom: 8px;
+        }
+
+        .customer-title {
+            text-align: center;
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 11px;
+        }
+
         /* FOOTER - Semua center aligned */
         .footer {
             margin-top: 15px;
@@ -168,23 +183,6 @@
             .no-print {
                 display: none;
             }
-        }
-
-        .print-button {
-            background-color: #0F52BA;
-            color: #FFFFFF;
-            border: none;
-            padding: 10px 25px;
-            border-radius: 5px;
-            font-weight: 700;
-            cursor: pointer;
-            margin: 15px auto;
-            display: block;
-            font-size: 13px;
-        }
-
-        .print-button:hover {
-            background-color: #0D47A1;
         }
     </style>
 </head>
@@ -250,6 +248,26 @@
             </div>
         </div>
 
+        <!-- CUSTOMER INFO - Data Pelanggan -->
+        @if($transaction->customer_name || $transaction->customer_phone)
+        <div class="separator"></div>
+        <div class="customer-section">
+            <div class="customer-title">DATA PELANGGAN</div>
+            @if($transaction->customer_name)
+            <div class="info-row">
+                <span>Nama:</span>
+                <span>{{ $transaction->customer_name }}</span>
+            </div>
+            @endif
+            @if($transaction->customer_phone)
+            <div class="info-row">
+                <span>No. HP:</span>
+                <span>{{ $transaction->customer_phone }}</span>
+            </div>
+            @endif
+        </div>
+        @endif
+
         <!-- FOOTER: Center aligned -->
         <div class="footer">
             <div class="thank-you">TERIMA KASIH</div>
@@ -259,37 +277,5 @@
         </div>
     </div>
 
-    <button class="print-button no-print" onclick="printDirect()">
-        🖨️ Print Struk
-    </button>
-
-    <script>
-        // ✅ FUNGSI PRINT LANGSUNG KE PRINTER XP-58 TANPA DIALOG
-        function printDirect() {
-            // Hapus tombol print sebelum print
-            const printButton = document.querySelector('.print-button');
-            if (printButton) {
-                printButton.style.display = 'none';
-            }
-            
-            // Print langsung
-            window.print();
-            
-            // Kembalikan tombol setelah print
-            setTimeout(() => {
-                if (printButton) {
-                    printButton.style.display = 'block';
-                }
-            }, 100);
-        }
-        
-        // ✅ AUTO PRINT SAAT HALAMAN DIBUKA (UNCOMMENT JIKA INGIN AUTO PRINT)
-        window.onload = function() { 
-            // Delay 500ms untuk memastikan halaman sudah render sempurna
-            setTimeout(() => {
-                printDirect();
-            }, 500);
-        }
-    </script>
 </body>
 </html>

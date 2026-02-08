@@ -16,6 +16,8 @@ class Product extends Model
         'code',
         'description',
         'stock',
+        'unit',
+        'min_order',
         'price',
         'image',
     ];
@@ -39,5 +41,18 @@ class Product extends Model
     public function transactionDetails()
     {
         return $this->hasMany(TransactionDetail::class);
+    }
+
+    public function getUnitLabelAttribute()
+    {
+        $labels = [
+            'pcs' => 'Pcs',
+            'kg' => 'Kg',
+            'liter' => 'Liter',
+            'gram' => 'Gram',
+            'ml' => 'ML',
+        ];
+
+        return $labels[$this->unit] ?? 'Pcs';
     }
 }

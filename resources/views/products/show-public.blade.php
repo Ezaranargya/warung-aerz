@@ -189,13 +189,22 @@
         }
 
         .qty-input {
-            width: 70px;
+            width: 90px;
             text-align: center;
             border: 2px solid #2563EB;
             border-radius: 8px;
             padding: 0.5rem;
             font-size: 1.1rem;
             font-weight: 700;
+        }
+
+        .unit-badge {
+            background-color: #F3F4F6;
+            color: #374151;
+            padding: 0.4rem 0.9rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.95rem;
         }
 
         .action-buttons {
@@ -419,7 +428,6 @@
             Kembali
         </a>
 
-        <!-- ✅ PRODUCT DETAIL (menggunakan $product, BUKAN $cartItems) -->
         <div class="product-container">
             <div class="product-image-box">
                 @if($product->image)
@@ -436,20 +444,34 @@
 
                 <div class="product-info-row">
                     <span class="info-label">Stok:</span>
-                    <span class="info-value" id="stock-display">{{ $product->stock }}</span>
+                    <span class="info-value" id="stock-display">{{ $product->stock }} {{ $product->unit_label }}</span>
+                </div>
+
+                <div class="product-info-row">
+                    <span class="info-label">Satuan:</span>
+                    <span class="unit-badge">{{ $product->unit_label }}</span>
+                </div>
+
+                <div class="product-info-row">
+                    <span class="info-label">Min. Pembelian:</span>
+                    <span class="unit-badge">{{ $product->min_order }} {{ $product->unit_label }}</span>
                 </div>
 
                 <div class="product-info-row">
                     <span class="info-label">Jumlah:</span>
                     <div class="quantity-control">
                         <button class="qty-button" onclick="decreaseQty()">-</button>
-                        <input type="number" id="quantity" class="qty-input" value="1" min="1" max="{{ $product->stock }}" readonly>
+                        <input type="number" id="quantity" class="qty-input" value="{{ $product->min_order }}" 
+                               min="{{ $product->min_order }}" 
+                               max="{{ $product->stock }}" 
+                               step="{{ $product->min_order }}">
                         <button class="qty-button" onclick="increaseQty()">+</button>
+                        <span class="unit-badge">{{ $product->unit_label }}</span>
                     </div>
                 </div>
 
                 <div class="product-price">
-                    Rp <span id="item-price">{{ number_format($product->price, 0, ',', '.') }}</span>
+                    Rp <span id="item-price">{{ number_format($product->price, 0, ',', '.') }}</span> / {{ $product->unit_label }}
                 </div>
 
                 <div class="action-buttons">
@@ -461,7 +483,6 @@
             </div>
         </div>
 
-        <!-- ✅ CART PREVIEW (menggunakan JavaScript cartItems dari sessionStorage) -->
         <div class="cart-preview-section" id="cart-preview" style="display: none;">
             <div class="cart-preview-header">
                 <h3 class="cart-preview-title">Barang yang Dipilih</h3>
@@ -504,9 +525,11 @@
     <script>
         const productPrice = {{ $product->price }};
         const maxStock = {{ $product->stock }};
+        const minOrder = {{ $product->min_order }};
         const productId = {{ $product->id }};
         const productName = "{{ $product->name }}";
         const productImage = "{{ $product->image ? asset('storage/' . $product->image) : '' }}";
+        const productUnit = "{{ $product->unit_label }}";
         
         let cartItems = [];
 
@@ -519,33 +542,50 @@
         });
 
         function updateItemPrice() {
-            const qty = parseInt(document.getElementById('quantity').value);
+            const qty = parseFloat(document.getElementById('quantity').value);
             const total = productPrice * qty;
             document.getElementById('item-price').textContent = total.toLocaleString('id-ID');
         }
 
         function increaseQty() {
             const qtyInput = document.getElementById('quantity');
-            let currentQty = parseInt(qtyInput.value);
+            let currentQty = parseFloat(qtyInput.value);
             
-            if (currentQty < maxStock) {
-                qtyInput.value = currentQty + 1;
+            if (currentQty + minOrder <= maxStock) {
+                qtyInput.value = (currentQty + minOrder).toFixed(2).replace(/\.?0+$/, '');
                 updateItemPrice();
             }
         }
 
         function decreaseQty() {
             const qtyInput = document.getElementById('quantity');
-            let currentQty = parseInt(qtyInput.value);
+            let currentQty = parseFloat(qtyInput.value);
             
-            if (currentQty > 1) {
-                qtyInput.value = currentQty - 1;
+            if (currentQty - minOrder >= minOrder) {
+                qtyInput.value = (currentQty - minOrder).toFixed(2).replace(/\.?0+$/, '');
                 updateItemPrice();
             }
         }
 
+        // Validasi input manual
+        document.getElementById('quantity').addEventListener('change', function() {
+            let value = parseFloat(this.value);
+            
+            if (isNaN(value) || value < minOrder) {
+                this.value = minOrder;
+            } else if (value > maxStock) {
+                this.value = maxStock;
+            } else {
+                // Bulatkan ke kelipatan minOrder terdekat
+                const multiplier = Math.round(value / minOrder);
+                this.value = (multiplier * minOrder).toFixed(2).replace(/\.?0+$/, '');
+            }
+            
+            updateItemPrice();
+        });
+
         function addToCart() {
-            const qty = parseInt(document.getElementById('quantity').value);
+            const qty = parseFloat(document.getElementById('quantity').value);
             
             const textarea = document.createElement('textarea');
             textarea.innerHTML = productName;
@@ -561,13 +601,14 @@
                     name: decodedName,
                     price: productPrice,
                     quantity: qty,
+                    unit: productUnit,
                     image: productImage
                 });
             }
             
             sessionStorage.setItem('cartItems', JSON.stringify(cartItems));
             
-            document.getElementById('quantity').value = 1;
+            document.getElementById('quantity').value = minOrder;
             updateItemPrice();
             
             renderCartPreview();
@@ -593,19 +634,20 @@
             
             cartPreview.style.display = 'block';
             
-            const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
-            cartCount.textContent = totalItems;
+            const totalItems = cartItems.reduce((sum, item) => sum + parseFloat(item.quantity), 0);
+            cartCount.textContent = totalItems.toFixed(2).replace(/\.?0+$/, '');
             
             cartPreviewGrid.innerHTML = '';
             
             cartItems.forEach((item, index) => {
+                const displayQty = parseFloat(item.quantity).toFixed(2).replace(/\.?0+$/, '');
                 const itemCard = document.createElement('div');
                 itemCard.className = 'cart-preview-item';
                 itemCard.innerHTML = `
                     <button type="button" class="cart-preview-remove" onclick="removeFromCart(${index})">×</button>
                     ${item.image ? `<img src="${item.image}" class="cart-preview-image" alt="${item.name}">` : '<i class="fas fa-box" style="font-size: 2.5rem; color: #D0D0D0; margin: 0.75rem auto;"></i>'}
                     <div class="cart-preview-name" title="${item.name}">${item.name}</div>
-                    <div class="cart-preview-qty">${item.quantity} pcs</div>
+                    <div class="cart-preview-qty">${displayQty} ${item.unit || 'pcs'}</div>
                 `;
                 cartPreviewGrid.appendChild(itemCard);
             });

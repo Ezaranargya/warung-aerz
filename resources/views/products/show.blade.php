@@ -150,6 +150,15 @@
             font-size: 1rem;
         }
 
+        .unit-badge {
+            background-color: #E0F2FE;
+            color: #0369A1;
+            padding: 0.35rem 0.85rem;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
         .product-price {
             font-size: 1.25rem;
             font-weight: 600;
@@ -178,7 +187,7 @@
         }
 
         .qty-input {
-            width: 60px;
+            width: 80px;
             text-align: center;
             border: 2px solid #0F52BA;
             border-radius: 4px;
@@ -197,6 +206,9 @@
             font-size: 1rem;
             cursor: pointer;
             transition: opacity 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
         }
 
         .btn-primary:hover {
@@ -360,9 +372,9 @@
     </header>
 
     <main class="main-content">
-        <!-- ✅ FIXED: Back ke categories.index (authenticated) -->
         <a href="{{ route('categories.index') }}" class="back-button">
-            <i class="fas fa-arrow-left"></i>Kembali
+            <i class="fas fa-arrow-left"></i>
+            Kembali
         </a>
 
         <div class="product-container">
@@ -380,20 +392,37 @@
 
                 <div class="product-info-row">
                     <span class="info-label">Stok:</span>
-                    <span class="info-value" id="stock-display">{{ $product->stock }}</span>
+                    <span class="info-value" id="stock-display">{{ $product->stock }} {{ $product->unit_label }}</span>
                 </div>
 
                 <div class="product-info-row">
-                    <span class="info-label">Pcs:</span>
+                    <span class="info-label">Satuan:</span>
+                    <span class="unit-badge">{{ $product->unit_label }}</span>
+                </div>
+
+                <div class="product-info-row">
+                    <span class="info-label">Min. Pembelian:</span>
+                    <span class="unit-badge">{{ $product->min_order }} {{ $product->unit_label }}</span>
+                </div>
+
+                <div class="product-info-row">
+                    <span class="info-label">Jumlah:</span>
                     <div class="quantity-control">
-                        <input type="number" id="quantity" class="qty-input" value="1" min="1" max="{{ $product->stock }}" readonly>
+                        <input type="number" 
+                               id="quantity" 
+                               class="qty-input" 
+                               value="{{ $product->min_order }}" 
+                               min="{{ $product->min_order }}" 
+                               max="{{ $product->stock }}" 
+                               step="{{ $product->min_order }}">
                         <button class="qty-button" onclick="decreaseQty()">-</button>
                         <button class="qty-button" onclick="increaseQty()">+</button>
+                        <span class="unit-badge">{{ $product->unit_label }}</span>
                     </div>
                 </div>
 
                 <div class="product-price">
-                    Rp.<span id="item-price">{{ number_format($product->price, 0, ',', '.') }}</span>
+                    Rp.<span id="item-price">{{ number_format($product->price, 0, ',', '.') }}</span> / {{ $product->unit_label }}
                 </div>
 
                 <div class="action-buttons">
@@ -444,72 +473,145 @@
     </footer>
 
     <script>
-    // Handle form submission
-    document.getElementById('orderForm').addEventListener('submit', function(e) {
-        e.preventDefault();
+        const productPrice = {{ $product->price }};
+        const maxStock = {{ $product->stock }};
+        const minOrder = {{ $product->min_order }};
+        const productId = {{ $product->id }};
+        const productName = "{{ $product->name }}";
+        const productImage = "{{ $product->image ? asset('storage/' . $product->image) : '' }}";
+        const productUnit = "{{ $product->unit_label }}";
         
-        const customerName = document.getElementById('customer_name').value.trim();
-        
-        if (!customerName) {
-            alert('Nama pelanggan harus diisi!');
-            return;
-        }
+        let cartItems = [];
 
-        // Disable submit button to prevent double submission
-        const submitBtn = document.getElementById('submitBtn');
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
-
-        // Submit form using fetch
-        const formData = new FormData(this);
-
-        fetch(this.action, {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+        window.addEventListener('DOMContentLoaded', function() {
+            const savedCart = sessionStorage.getItem('cartItems');
+            if (savedCart) {
+                cartItems = JSON.parse(savedCart);
+                renderCartPreview();
             }
-        })
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('Network response was not ok');
-            }
-            
-            // ✅ CLEAR CART dari sessionStorage setelah berhasil
-            sessionStorage.removeItem('cartItems');
-            
-            return response.json().catch(() => {
-                // If response is not JSON (redirect), show success modal
-                document.getElementById('successModal').classList.add('active');
-            });
-        })
-        .then(data => {
-            // Show success modal
-            document.getElementById('successModal').classList.add('active');
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert('Terjadi kesalahan. Silakan coba lagi.');
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = '<i class="fas fa-check-circle"></i> Konfirmasi Pesanan';
         });
-    });
 
-    // Close modal when clicking outside
-    document.getElementById('successModal').addEventListener('click', function(e) {
-        if (e.target === this) {
-            // ✅ CLEAR CART sebelum redirect
-            sessionStorage.removeItem('cartItems');
-            window.location.href = '/';
+        function updateItemPrice() {
+            const qty = parseFloat(document.getElementById('quantity').value);
+            const total = productPrice * qty;
+            document.getElementById('item-price').textContent = total.toLocaleString('id-ID');
         }
-    });
-    
-    // ✅ CLEAR CART saat klik button "Kembali ke Landing Page"
-    document.querySelector('.modal-link').addEventListener('click', function(e) {
-        e.preventDefault();
-        sessionStorage.removeItem('cartItems');
-        window.location.href = '/';
-    });
-</script>
+
+        function increaseQty() {
+            const qtyInput = document.getElementById('quantity');
+            let currentQty = parseFloat(qtyInput.value);
+            
+            if (currentQty + minOrder <= maxStock) {
+                qtyInput.value = (currentQty + minOrder).toFixed(2).replace(/\.?0+$/, '');
+                updateItemPrice();
+            }
+        }
+
+        function decreaseQty() {
+            const qtyInput = document.getElementById('quantity');
+            let currentQty = parseFloat(qtyInput.value);
+            
+            if (currentQty - minOrder >= minOrder) {
+                qtyInput.value = (currentQty - minOrder).toFixed(2).replace(/\.?0+$/, '');
+                updateItemPrice();
+            }
+        }
+
+        // Validasi input manual
+        document.getElementById('quantity').addEventListener('change', function() {
+            let value = parseFloat(this.value);
+            
+            if (isNaN(value) || value < minOrder) {
+                this.value = minOrder;
+            } else if (value > maxStock) {
+                this.value = maxStock;
+            } else {
+                // Bulatkan ke kelipatan minOrder terdekat
+                const multiplier = Math.round(value / minOrder);
+                this.value = (multiplier * minOrder).toFixed(2).replace(/\.?0+$/, '');
+            }
+            
+            updateItemPrice();
+        });
+
+        function addToCart() {
+            const qty = parseFloat(document.getElementById('quantity').value);
+            
+            const textarea = document.createElement('textarea');
+            textarea.innerHTML = productName;
+            const decodedName = textarea.value;
+            
+            const existingIndex = cartItems.findIndex(item => item.id === productId);
+            
+            if (existingIndex > -1) {
+                cartItems[existingIndex].quantity += qty;
+            } else {
+                cartItems.push({
+                    id: productId,
+                    name: decodedName,
+                    price: productPrice,
+                    quantity: qty,
+                    unit: productUnit,
+                    image: productImage
+                });
+            }
+            
+            sessionStorage.setItem('cartItems', JSON.stringify(cartItems));
+            
+            document.getElementById('quantity').value = minOrder;
+            updateItemPrice();
+            
+            renderCartPreview();
+            
+            document.getElementById('cart-preview').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function removeFromCart(index) {
+            cartItems.splice(index, 1);
+            sessionStorage.setItem('cartItems', JSON.stringify(cartItems));
+            renderCartPreview();
+        }
+
+        function renderCartPreview() {
+            const cartPreview = document.getElementById('cart-preview');
+            const cartPreviewGrid = document.getElementById('cart-preview-grid');
+            const cartCount = document.getElementById('cart-count');
+            
+            if (cartItems.length === 0) {
+                cartPreview.style.display = 'none';
+                return;
+            }
+            
+            cartPreview.style.display = 'block';
+            
+            const totalItems = cartItems.reduce((sum, item) => sum + parseFloat(item.quantity), 0);
+            cartCount.textContent = totalItems.toFixed(2).replace(/\.?0+$/, '');
+            
+            cartPreviewGrid.innerHTML = '';
+            
+            cartItems.forEach((item, index) => {
+                const displayQty = parseFloat(item.quantity).toFixed(2).replace(/\.?0+$/, '');
+                const itemCard = document.createElement('div');
+                itemCard.className = 'cart-preview-item';
+                itemCard.innerHTML = `
+                    <button type="button" class="cart-preview-remove" onclick="removeFromCart(${index})">×</button>
+                    ${item.image ? `<img src="${item.image}" class="cart-preview-image" alt="${item.name}">` : '<i class="fas fa-box" style="font-size: 2.5rem; color: #D0D0D0; margin: 0.5rem auto;"></i>'}
+                    <div class="cart-preview-name" title="${item.name}">${item.name}</div>
+                    <div class="cart-preview-qty">${displayQty} ${item.unit || 'pcs'}</div>
+                `;
+                cartPreviewGrid.appendChild(itemCard);
+            });
+        }
+
+        function continueShopping() {
+            window.location.href = "{{ route('categories.index') }}";
+        }
+
+        function checkout() {
+            // For authenticated users, you might want to redirect to a different checkout page
+            // or handle it differently than public users
+            alert('Fitur checkout untuk admin dalam pengembangan');
+        }
+    </script>
 </body>
 </html>

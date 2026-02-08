@@ -63,19 +63,13 @@
             margin: 0 auto;
         }
 
+        /* PERBAIKAN: Page Header dengan tombol Kembali di kiri */
         .page-header {
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            gap: 1.5rem;
             margin-bottom: 2rem;
             flex-wrap: wrap;
-            gap: 1rem;
-        }
-
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
         }
 
         .back-button {
@@ -93,12 +87,15 @@
             border: none;
             cursor: pointer;
             box-shadow: 0 2px 8px rgba(15, 82, 186, 0.3);
+            white-space: nowrap;
         }
 
         .back-button:hover {
             background-color: #0D47A1;
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(15, 82, 186, 0.4);
+            color: #FFFFFF;
+            text-decoration: none;
         }
 
         .back-button i {
@@ -109,6 +106,7 @@
             font-size: 1.75rem;
             font-weight: 700;
             color: #000000;
+            margin: 0;
         }
 
         .stats-container {
@@ -353,6 +351,42 @@
             color: #666666;
         }
 
+        /* Customer Info Section - BARU */
+        .customer-info-section {
+            background-color: #F9FAFB;
+            padding: 1rem 1.25rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #0F52BA;
+        }
+
+        .customer-info-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #000000;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .customer-info-row {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .customer-info-label {
+            color: #666666;
+            min-width: 80px;
+        }
+
+        .customer-info-value {
+            color: #000000;
+            font-weight: 600;
+        }
+
         .summary-section {
             background-color: #FFFFFF;
             padding: 1.25rem;
@@ -435,29 +469,6 @@
             gap: 1rem;
             justify-content: flex-end;
             flex-wrap: wrap;
-        }
-
-        .btn-print {
-            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
-            color: #FFFFFF;
-            padding: 0.75rem 1.5rem;
-            border-radius: 6px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.9rem;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            border: none;
-            cursor: pointer;
-            transition: all 0.3s;
-            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
-        }
-
-        .btn-print:hover {
-            background: linear-gradient(135deg, #059669 0%, #047857 100%);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
         }
 
         .btn-delete {
@@ -708,7 +719,7 @@
                 flex-direction: column;
             }
 
-            .btn-delete, .btn-print {
+            .btn-delete {
                 width: 100%;
                 justify-content: center;
             }
@@ -719,6 +730,20 @@
 
             .filter-group {
                 width: 100%;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .back-button {
+                align-self: flex-start;
+            }
+            
+            .page-title {
+                font-size: 1.5rem;
             }
         }
     </style>
@@ -743,20 +768,19 @@
     </header>
 
     <main class="main-content">
+        <!-- PERBAIKAN: Page Header dengan tombol Kembali di samping judul -->
         <div class="page-header">
-            <div class="header-left">
-                <a href="{{ route('dashboard') }}" class="back-button">
-                    <i class="fas fa-arrow-left"></i>
-                    Kembali
-                </a>
-                <h1 class="page-title">
-                    @if(in_array(auth()->user()->role, ['admin', 'super_admin']))
-                        Kelola Riwayat Transaksi
-                    @else
-                        Riwayat Transaksi Saya
-                    @endif
-                </h1>
-            </div>
+            <a href="{{ route('dashboard') }}" class="back-button">
+                <i class="fas fa-arrow-left"></i>
+                Kembali
+            </a>
+            <h1 class="page-title">
+                @if(in_array(auth()->user()->role, ['admin', 'super_admin']))
+                    Kelola Riwayat Transaksi
+                @else
+                    Riwayat Transaksi Saya
+                @endif
+            </h1>
         </div>
 
         @php
@@ -883,6 +907,28 @@
                         </div>
 
                         <div class="card-body">
+                            {{-- ✅ CUSTOMER INFO SECTION - BARU --}}
+                            @if($transaction->customer_name || $transaction->customer_phone)
+                            <div class="customer-info-section">
+                                <div class="customer-info-title">
+                                    <i class="fas fa-user-circle"></i>
+                                    Data Pelanggan
+                                </div>
+                                @if($transaction->customer_name)
+                                <div class="customer-info-row">
+                                    <span class="customer-info-label">Nama:</span>
+                                    <span class="customer-info-value">{{ $transaction->customer_name }}</span>
+                                </div>
+                                @endif
+                                @if($transaction->customer_phone)
+                                <div class="customer-info-row">
+                                    <span class="customer-info-label">No. HP:</span>
+                                    <span class="customer-info-value">{{ $transaction->customer_phone }}</span>
+                                </div>
+                                @endif
+                            </div>
+                            @endif
+
                             <div class="items-section">
                                 <div class="section-label">
                                     <i class="fas fa-shopping-bag"></i>
@@ -939,32 +985,13 @@
                                 </div>
                             </div>
 
-                            {{-- ✅ Action Buttons --}}
+                            {{-- ✅ Action Buttons - HAPUS TOMBOL PRINT --}}
                             @if(in_array(auth()->user()->role, ['admin', 'super_admin']))
                             <div class="card-actions">
-                                <a href="{{ route('transactions.print', $transaction->id) }}" 
-                                   class="btn-print" 
-                                   target="_blank"
-                                   title="Print Struk">
-                                    <i class="fas fa-print"></i>
-                                    Print Struk
-                                </a>
-
                                 <button class="btn-delete" onclick="confirmDelete('{{ $transaction->id }}', '{{ $transaction->transaction_code }}', '{{ $transaction->getCustomerDisplayName() }}')">
                                     <i class="fas fa-trash"></i>
                                     Hapus Transaksi
                                 </button>
-                            </div>
-                            @else
-                            {{-- ✅ Operator juga bisa print transaksi sendiri --}}
-                            <div class="card-actions">
-                                <a href="{{ route('transactions.print', $transaction->id) }}" 
-                                   class="btn-print" 
-                                   target="_blank"
-                                   title="Print Struk">
-                                    <i class="fas fa-print"></i>
-                                    Print Struk
-                                </a>
                             </div>
                             @endif
                         </div>

@@ -156,7 +156,6 @@
             font-size: 1.1rem;
         }
 
-        /* ✅ Styling untuk baris diskon */
         .discount-row {
             display: flex;
             justify-content: space-between;
@@ -273,7 +272,6 @@
             margin-top: auto;
         }
 
-        /* Badge for offline order */
         .offline-badge {
             display: inline-block;
             background-color: #52C41A;
@@ -285,7 +283,7 @@
             margin-bottom: 1rem;
         }
 
-        /* Modal/Popup Styles */
+        /* ===== IMPROVED MODAL STYLES ===== */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -293,87 +291,177 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.6);
+            background-color: rgba(0, 0, 0, 0.7);
             z-index: 1000;
             justify-content: center;
             align-items: center;
+            backdrop-filter: blur(5px);
         }
 
         .modal-overlay.active {
             display: flex;
+            animation: fadeIn 0.3s ease-out;
         }
 
-        .modal-content {
-            background-color: white;
-            padding: 2.5rem;
-            border-radius: 12px;
-            text-align: center;
-            max-width: 450px;
-            width: 90%;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-            animation: modalSlideIn 0.3s ease-out;
-        }
-
-        @keyframes modalSlideIn {
+        @keyframes fadeIn {
             from {
-                transform: translateY(-50px);
                 opacity: 0;
             }
             to {
-                transform: translateY(0);
                 opacity: 1;
             }
         }
 
-        .modal-icon {
-            font-size: 4rem;
-            color: #52C41A;
-            margin-bottom: 1rem;
-            animation: checkmarkPop 0.5s ease-out 0.2s both;
+        .modal-content {
+            background-color: white;
+            padding: 3rem 2.5rem;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            animation: modalSlideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
         }
 
-        @keyframes checkmarkPop {
-            0% {
-                transform: scale(0);
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-100px) scale(0.8);
+                opacity: 0;
             }
-            50% {
-                transform: scale(1.2);
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-icon-container {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(135deg, #52C41A 0%, #73d13d 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(82, 196, 26, 0.3);
+            animation: iconPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s backwards;
+        }
+
+        @keyframes iconPop {
+            0% {
+                transform: scale(0) rotate(-180deg);
             }
             100% {
-                transform: scale(1);
+                transform: scale(1) rotate(0deg);
             }
+        }
+
+        .modal-icon {
+            font-size: 3.5rem;
+            color: white;
         }
 
         .modal-title {
-            font-size: 1.8rem;
+            font-size: 2rem;
             font-weight: 700;
             color: #000;
             margin-bottom: 1rem;
+            animation: slideUp 0.5s ease-out 0.3s backwards;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .modal-message {
             font-size: 1.1rem;
             color: #666;
-            margin-bottom: 1.5rem;
+            margin-bottom: 0.5rem;
             line-height: 1.6;
+            animation: slideUp 0.5s ease-out 0.4s backwards;
+        }
+
+        .order-number {
+            font-size: 0.95rem;
+            color: #0F52BA;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            padding: 0.75rem 1.5rem;
+            background-color: #F0F5FF;
+            border-radius: 8px;
+            display: inline-block;
+            animation: slideUp 0.5s ease-out 0.5s backwards;
+        }
+
+        .modal-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            animation: slideUp 0.5s ease-out 0.6s backwards;
         }
 
         .modal-link {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
             background-color: #0F52BA;
             color: white;
-            padding: 0.75rem 2rem;
-            border-radius: 5px;
+            padding: 1rem 2rem;
+            border-radius: 8px;
             text-decoration: none;
             font-weight: 600;
+            font-size: 1rem;
             transition: all 0.3s;
-            margin-top: 0.5rem;
+            box-shadow: 0 4px 12px rgba(15, 82, 186, 0.2);
         }
 
         .modal-link:hover {
             background-color: #0D47A1;
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(15, 82, 186, 0.3);
+            box-shadow: 0 6px 20px rgba(15, 82, 186, 0.3);
+        }
+
+        .modal-link-secondary {
+            background-color: transparent;
+            color: #0F52BA;
+            border: 2px solid #0F52BA;
+            box-shadow: none;
+        }
+
+        .modal-link-secondary:hover {
+            background-color: #F0F5FF;
+            transform: translateY(-2px);
+            box-shadow: none;
+        }
+
+        /* Confetti animation */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #52C41A;
+            opacity: 0;
+            animation: confettiFall 3s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(400px) rotate(720deg);
+            }
         }
 
         @media (max-width: 768px) {
@@ -391,15 +479,20 @@
             }
 
             .modal-content {
-                padding: 2rem;
+                padding: 2.5rem 2rem;
+            }
+
+            .modal-icon-container {
+                width: 80px;
+                height: 80px;
             }
 
             .modal-icon {
-                font-size: 3rem;
+                font-size: 2.5rem;
             }
 
             .modal-title {
-                font-size: 1.5rem;
+                font-size: 1.6rem;
             }
 
             .modal-message {
@@ -460,7 +553,6 @@
                     <strong>Rp {{ number_format($subtotal, 0, ',', '.') }}</strong>
                 </div>
                 
-                {{-- ✅ TAMPILKAN DISKON jika ada --}}
                 @if($discount > 0)
                 <div class="discount-row">
                     <span>
@@ -508,17 +600,31 @@
         </div>
     </main>
 
-    <!-- Success Modal -->
+    <!-- ✅ IMPROVED SUCCESS MODAL -->
     <div class="modal-overlay" id="successModal">
         <div class="modal-content">
-            <i class="fas fa-check-circle modal-icon"></i>
-            <h2 class="modal-title">Pesanan Berhasil!</h2>
+            <div class="modal-icon-container">
+                <i class="fas fa-check modal-icon"></i>
+            </div>
+            
+            <h2 class="modal-title">Pesanan Berhasil! 🎉</h2>
+            
             <p class="modal-message">
-                Pesanan Anda telah berhasil dibuat dan sedang menunggu konfirmasi.
+                Terima kasih! Pesanan Anda telah berhasil dibuat dan sedang menunggu konfirmasi.
             </p>
-            <a href="/" class="modal-link">
-                <i class="fas fa-home"></i> Kembali ke Landing Page
-            </a>
+            
+            <div class="order-number" id="orderNumberDisplay"></div>
+            
+            <div class="modal-buttons">
+                <a href="/" class="modal-link" id="backToHomeBtn">
+                    <i class="fas fa-home"></i> 
+                    Kembali ke Beranda
+                </a>
+                <a href="/orders" class="modal-link modal-link-secondary">
+                    <i class="fas fa-receipt"></i> 
+                    Lihat Pesanan Saya
+                </a>
+            </div>
         </div>
     </div>
 
@@ -530,7 +636,26 @@
     // ✅ Debug: Cek cart saat halaman load
     console.log('Cart saat load:', sessionStorage.getItem('cartItems'));
 
-    // Handle form submission
+    // ✅ Fungsi untuk create confetti effect
+    function createConfetti() {
+        const colors = ['#52C41A', '#FFD700', '#0F52BA', '#FF6B35', '#1890FF'];
+        const modalContent = document.querySelector('.modal-content');
+        
+        for (let i = 0; i < 30; i++) {
+            setTimeout(() => {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                modalContent.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 3000);
+            }, i * 50);
+        }
+    }
+
+    // ✅ Handle form submission
     document.getElementById('orderForm').addEventListener('submit', function(e) {
         e.preventDefault();
         
@@ -560,12 +685,28 @@
         .then(response => response.json())
         .then(data => {
             if (data.success) {
+                // ✅ Display order number if available
+                if (data.order_number) {
+                    document.getElementById('orderNumberDisplay').textContent = 
+                        'Nomor Pesanan: ' + data.order_number;
+                }
+                
                 // ✅ CLEAR CART dari sessionStorage
                 sessionStorage.removeItem('cartItems');
-                console.log('Cart cleared:', sessionStorage.getItem('cartItems'));
+                console.log('✅ Cart cleared:', sessionStorage.getItem('cartItems'));
                 
-                // Show success modal
+                // ✅ Show success modal with confetti
                 document.getElementById('successModal').classList.add('active');
+                createConfetti();
+                
+                // ✅ Play success sound (optional)
+                try {
+                    const successSound = new Audio('/audio/success-sound.mp3');
+                    successSound.volume = 0.3;
+                    successSound.play().catch(e => console.log('Audio play prevented'));
+                } catch (e) {
+                    console.log('Success sound not available');
+                }
             } else {
                 throw new Error(data.message || 'Terjadi kesalahan');
             }
@@ -578,21 +719,77 @@
         });
     });
 
-    // Close modal when clicking outside
+    // ✅ IMPROVED: Handle "Kembali ke Beranda" button dengan auto-resume musik
+    document.getElementById('backToHomeBtn').addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        // Clear cart
+        sessionStorage.removeItem('cartItems');
+        console.log('✅ Cart cleared (button click):', sessionStorage.getItem('cartItems'));
+        
+        // ✅ SET FLAG untuk auto-resume musik di homepage
+        sessionStorage.setItem('fromTransaction', 'true');
+        sessionStorage.setItem('musicWasPlaying', 'true');
+        
+        console.log('🎵 Music will auto-resume on homepage');
+        
+        // Redirect to home
+        window.location.href = '/';
+    });
+
+    // ✅ Handle "Lihat Pesanan Saya" button
+    document.querySelector('.modal-link-secondary').addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        // Clear cart
+        sessionStorage.removeItem('cartItems');
+        console.log('✅ Cart cleared (orders click):', sessionStorage.getItem('cartItems'));
+        
+        // ✅ SET FLAG untuk auto-resume musik (karena mungkin kembali ke home dari halaman orders)
+        sessionStorage.setItem('fromTransaction', 'true');
+        sessionStorage.setItem('musicWasPlaying', 'true');
+        
+        // Redirect to orders page
+        window.location.href = '/orders';
+    });
+
+    // ✅ Close modal when clicking outside
     document.getElementById('successModal').addEventListener('click', function(e) {
         if (e.target === this) {
             sessionStorage.removeItem('cartItems');
-            console.log('Cart cleared (modal click):', sessionStorage.getItem('cartItems'));
+            console.log('✅ Cart cleared (modal click):', sessionStorage.getItem('cartItems'));
+            
+            // ✅ SET FLAG untuk auto-resume musik
+            sessionStorage.setItem('fromTransaction', 'true');
+            sessionStorage.setItem('musicWasPlaying', 'true');
+            
             window.location.href = '/';
         }
     });
+
+    // ✅ Handle ESC key to close modal
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && document.getElementById('successModal').classList.contains('active')) {
+            sessionStorage.removeItem('cartItems');
+            sessionStorage.setItem('fromTransaction', 'true');
+            sessionStorage.setItem('musicWasPlaying', 'true');
+            window.location.href = '/';
+        }
+    });
+
+    // ✅ Prevent accidental page leave during form submission
+    let formSubmitting = false;
     
-    // ✅ CLEAR CART saat klik button "Kembali ke Landing Page"
-    document.querySelector('.modal-link').addEventListener('click', function(e) {
-        e.preventDefault();
-        sessionStorage.removeItem('cartItems');
-        console.log('Cart cleared (button click):', sessionStorage.getItem('cartItems'));
-        window.location.href = '/';
+    document.getElementById('orderForm').addEventListener('submit', function() {
+        formSubmitting = true;
+    });
+
+    window.addEventListener('beforeunload', function(e) {
+        if (!formSubmitting && document.getElementById('orderForm').querySelector('input[name="customer_name"]').value.trim()) {
+            e.preventDefault();
+            e.returnValue = '';
+            return 'Anda memiliki data yang belum tersimpan. Yakin ingin meninggalkan halaman?';
+        }
     });
 </script>
 </body>

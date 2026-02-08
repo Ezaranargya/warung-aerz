@@ -11,11 +11,13 @@ use Illuminate\Support\Facades\Log;
 use Exception;
 
 /**
- * ProductController - WITH BANNER IMAGE SUPPORT
+ * ProductController - WITH BANNER IMAGE & UNIT SUPPORT
  * 
  * Features:
  * - Regular product image
  * - Banner image for carousel
+ * - Unit support (pcs, kg, liter, gram, ml)
+ * - Minimum order quantity
  * - Checks transaction_details and orders before delete
  */
 class ProductController extends Controller
@@ -39,13 +41,15 @@ class ProductController extends Controller
             'name' => 'required|string|max:255',
             'code' => 'nullable|string|max:50|unique:products,code',
             'description' => 'nullable|string',
-            'stock' => 'required|integer|min:0',
+            'stock' => 'required|numeric|min:0',
+            'unit' => 'required|in:pcs,kg,liter,gram,ml',
+            'min_order' => 'required|numeric|min:0.01',
             'price' => 'required|numeric|min:0',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'banner_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120', // max 5MB for banner
+            'banner_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
         ]);
 
-        $data = $request->only(['category_id', 'name', 'code', 'description', 'stock', 'price']);
+        $data = $request->only(['category_id', 'name', 'code', 'description', 'stock', 'unit', 'min_order', 'price']);
 
         // Upload regular product image
         if ($request->hasFile('image')) {
@@ -97,7 +101,9 @@ class ProductController extends Controller
             'name' => 'required|string|max:255',
             'code' => 'nullable|string|max:50|unique:products,code,' . $id,
             'description' => 'nullable|string',
-            'stock' => 'required|integer|min:0',
+            'stock' => 'required|numeric|min:0',
+            'unit' => 'required|in:pcs,kg,liter,gram,ml',
+            'min_order' => 'required|numeric|min:0.01',
             'price' => 'required|numeric|min:0',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'banner_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120'
@@ -126,10 +132,6 @@ class ProductController extends Controller
             ->with('action', 'edit');
     }
 
-    /**
-     * ✅ COMPLETE DELETE METHOD
-     * Deletes both product image and banner image
-     */
     public function destroy(string $id)
     {
         try {
@@ -145,10 +147,7 @@ class ProductController extends Controller
                 'banner_image' => $product->banner_image
             ]);
             
-            // ✅ CHECK 1: Transaction Details
             $transactionDetailsCount = $product->transactionDetails()->count();
-            
-            // ✅ CHECK 2: Orders
             $ordersCount = DB::table('orders')->where('product_id', $product->id)->count();
             
             Log::info('Delete validation:', [
@@ -156,7 +155,6 @@ class ProductController extends Controller
                 'orders_count' => $ordersCount
             ]);
             
-            // ❌ BLOCK DELETE if product has been ordered
             if ($transactionDetailsCount > 0 || $ordersCount > 0) {
                 $message = 'Produk tidak dapat dihapus karena sudah ada ';
                 
@@ -181,7 +179,6 @@ class ProductController extends Controller
                     ->with('action', 'error');
             }
             
-            // ✅ DELETE IMAGES (both product and banner)
             if ($product->image) {
                 $this->deleteProductImage($product->image);
             }
@@ -190,7 +187,6 @@ class ProductController extends Controller
                 $this->deleteProductImage($product->banner_image);
             }
             
-            // ✅ DELETE PRODUCT
             $product->delete();
             
             DB::commit();
@@ -214,9 +210,6 @@ class ProductController extends Controller
         }
     }
 
-    /**
-     * Helper: Delete product image from storage
-     */
     private function deleteProductImage(string $imagePath): bool
     {
         try {
@@ -247,9 +240,6 @@ class ProductController extends Controller
         }
     }
 
-    /**
-     * Helper: Handle database errors
-     */
     private function handleDatabaseError(\Illuminate\Database\QueryException $e, string $id)
     {
         Log::error('Database error deleting product:', [
@@ -282,9 +272,6 @@ class ProductController extends Controller
             ->with('action', 'error');
     }
 
-    /**
-     * Helper: Handle general errors
-     */
     private function handleGeneralError(Exception $e, string $id)
     {
         Log::error('Error deleting product:', [
