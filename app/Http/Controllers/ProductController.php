@@ -11,14 +11,7 @@ use Illuminate\Support\Facades\Log;
 use Exception;
 
 /**
- * ProductController - WITH BANNER IMAGE & UNIT SUPPORT
- * 
- * Features:
- * - Regular product image
- * - Banner image for carousel
- * - Unit support (pcs, kg, liter, gram, ml)
- * - Minimum order quantity
- * - Checks transaction_details and orders before delete
+ * ProductController - WITH BANNER IMAGE, UNIT SUPPORT & DISCOUNT
  */
 class ProductController extends Controller
 {
@@ -47,9 +40,27 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'banner_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            
+            // Discount validation
+            'discount_type' => 'required|in:none,percentage,fixed',
+            'discount_percentage' => 'nullable|numeric|min:0|max:100',
+            'discount_amount' => 'nullable|numeric|min:0',
         ]);
 
         $data = $request->only(['category_id', 'name', 'code', 'description', 'stock', 'unit', 'min_order', 'price']);
+        
+        // Handle discount
+        $data['discount_type'] = $request->discount_type;
+        if ($request->discount_type === 'percentage') {
+            $data['discount_percentage'] = $request->discount_percentage ?? 0;
+            $data['discount_amount'] = 0;
+        } elseif ($request->discount_type === 'fixed') {
+            $data['discount_amount'] = $request->discount_amount ?? 0;
+            $data['discount_percentage'] = 0;
+        } else {
+            $data['discount_percentage'] = 0;
+            $data['discount_amount'] = 0;
+        }
 
         // Upload regular product image
         if ($request->hasFile('image')) {
@@ -106,8 +117,26 @@ class ProductController extends Controller
             'min_order' => 'required|numeric|min:0.01',
             'price' => 'required|numeric|min:0',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'banner_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120'
+            'banner_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            
+            // Discount validation
+            'discount_type' => 'required|in:none,percentage,fixed',
+            'discount_percentage' => 'nullable|numeric|min:0|max:100',
+            'discount_amount' => 'nullable|numeric|min:0',
         ]);
+        
+        // Handle discount
+        $validated['discount_type'] = $request->discount_type;
+        if ($request->discount_type === 'percentage') {
+            $validated['discount_percentage'] = $request->discount_percentage ?? 0;
+            $validated['discount_amount'] = 0;
+        } elseif ($request->discount_type === 'fixed') {
+            $validated['discount_amount'] = $request->discount_amount ?? 0;
+            $validated['discount_percentage'] = 0;
+        } else {
+            $validated['discount_percentage'] = 0;
+            $validated['discount_amount'] = 0;
+        }
 
         // Update regular product image
         if ($request->hasFile('image')) {

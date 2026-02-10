@@ -448,6 +448,163 @@
                         <div class="helper-text">Maksimal 500 karakter</div>
                     </div>
 
+                    <!-- Tambahkan setelah section Deskripsi dan sebelum Gambar Produk di edit form -->
+
+                    <!-- ===== DISCOUNT SECTION ===== -->
+                    <div class="form-group">
+                        <label style="font-size: 1rem; color: #FF6B35; font-weight: 600; margin-bottom: 1rem; display: block;">
+                            <i class="fas fa-tag"></i> Pengaturan Diskon (Opsional)
+                        </label>
+                        
+                        <!-- Discount Type -->
+                        <div style="margin-bottom: 1rem;">
+                            <label style="font-size: 0.9rem;">Tipe Diskon *</label>
+                            <select name="discount_type" id="discount_type" required style="background-color: #F8F9FA;">
+                                <option value="none" {{ old('discount_type', $product->discount_type ?? 'none') == 'none' ? 'selected' : '' }}>Tidak Ada Diskon</option>
+                                <option value="percentage" {{ old('discount_type', $product->discount_type ?? '') == 'percentage' ? 'selected' : '' }}>Diskon Persentase (%)</option>
+                                <option value="fixed" {{ old('discount_type', $product->discount_type ?? '') == 'fixed' ? 'selected' : '' }}>Diskon Nominal (Rp)</option>
+                            </select>
+                            
+                            @if($product->hasDiscount())
+                            <div style="margin-top: 0.5rem; padding: 0.5rem; background-color: #FFF5E6; border-left: 3px solid #FF6B35; border-radius: 4px;">
+                                <small style="color: #FF6B35; font-weight: 600;">
+                                    <i class="fas fa-tag"></i> Diskon Aktif Saat Ini: 
+                                    @if($product->discount_type === 'percentage')
+                                        {{ $product->discount_percentage }}% (Rp {{ number_format($product->discount_amount_rupiah, 0, ',', '.') }})
+                                    @else
+                                        Rp {{ number_format($product->discount_amount, 0, ',', '.') }}
+                                    @endif
+                                </small>
+                            </div>
+                            @endif
+                        </div>
+
+                        <!-- Percentage Discount -->
+                        <div id="percentage_discount_field" style="display: none; margin-bottom: 1rem;">
+                            <label style="font-size: 0.9rem;">Persentase Diskon (0-100%) *</label>
+                            <input 
+                                type="number" 
+                                name="discount_percentage" 
+                                id="discount_percentage"
+                                placeholder="Contoh: 10" 
+                                value="{{ old('discount_percentage', $product->discount_percentage ?? 0) }}"
+                                min="0"
+                                max="100"
+                                step="0.01"
+                                style="background-color: #FFF5E6; border-color: #FF6B35;"
+                            >
+                            <div class="helper-text" style="color: #FF6B35;">
+                                <i class="fas fa-info-circle"></i> 
+                                Contoh: 10 berarti diskon 10% dari harga asli
+                            </div>
+                            <div id="percentage_preview" style="margin-top: 0.5rem; padding: 0.75rem; background-color: #E6F7FF; border-left: 3px solid #1890FF; border-radius: 4px; display: none;">
+                                <div style="font-size: 0.85rem; color: #0369A1; font-weight: 600;">Preview Diskon:</div>
+                                <div style="font-size: 0.9rem; color: #000; margin-top: 0.25rem;">
+                                    Harga Asli: Rp <span id="preview_original_price">0</span><br>
+                                    Diskon: <span id="preview_percentage_value">0</span>% = Rp <span id="preview_percentage_amount">0</span><br>
+                                    <strong style="color: #10B981;">Harga Setelah Diskon: Rp <span id="preview_percentage_final">0</span></strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fixed Discount -->
+                        <div id="fixed_discount_field" style="display: none; margin-bottom: 1rem;">
+                            <label style="font-size: 0.9rem;">Jumlah Diskon (Rupiah) *</label>
+                            <input 
+                                type="number" 
+                                name="discount_amount" 
+                                id="discount_amount"
+                                placeholder="Contoh: 5000" 
+                                value="{{ old('discount_amount', $product->discount_amount ?? 0) }}"
+                                min="0"
+                                step="100"
+                                style="background-color: #FFF5E6; border-color: #FF6B35;"
+                            >
+                            <div class="helper-text" style="color: #FF6B35;">
+                                <i class="fas fa-info-circle"></i> 
+                                Contoh: 5000 berarti potongan langsung Rp 5.000
+                            </div>
+                            <div id="fixed_preview" style="margin-top: 0.5rem; padding: 0.75rem; background-color: #E6F7FF; border-left: 3px solid #1890FF; border-radius: 4px; display: none;">
+                                <div style="font-size: 0.85rem; color: #0369A1; font-weight: 600;">Preview Diskon:</div>
+                                <div style="font-size: 0.9rem; color: #000; margin-top: 0.25rem;">
+                                    Harga Asli: Rp <span id="preview_fixed_original_price">0</span><br>
+                                    Diskon: Rp <span id="preview_fixed_amount">0</span><br>
+                                    <strong style="color: #10B981;">Harga Setelah Diskon: Rp <span id="preview_fixed_final">0</span></strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- JavaScript untuk handle discount (tambahkan di bagian script) -->
+                    <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        const discountType = document.getElementById('discount_type');
+                        const percentageField = document.getElementById('percentage_discount_field');
+                        const fixedField = document.getElementById('fixed_discount_field');
+                        const priceInput = document.getElementById('price');
+                        const percentageInput = document.getElementById('discount_percentage');
+                        const fixedInput = document.getElementById('discount_amount');
+                        
+                        // Toggle discount fields
+                        function toggleDiscountFields() {
+                            const type = discountType.value;
+                            
+                            percentageField.style.display = 'none';
+                            fixedField.style.display = 'none';
+                            
+                            if (type === 'percentage') {
+                                percentageField.style.display = 'block';
+                                percentageInput.required = true;
+                                fixedInput.required = false;
+                            } else if (type === 'fixed') {
+                                fixedField.style.display = 'block';
+                                fixedInput.required = true;
+                                percentageInput.required = false;
+                            } else {
+                                percentageInput.required = false;
+                                fixedInput.required = false;
+                            }
+                            
+                            updatePreview();
+                        }
+                        
+                        // Update discount preview
+                        function updatePreview() {
+                            const price = parseFloat(priceInput.value) || 0;
+                            const type = discountType.value;
+                            
+                            if (type === 'percentage') {
+                                const percentage = parseFloat(percentageInput.value) || 0;
+                                const discountAmount = (price * percentage) / 100;
+                                const finalPrice = price - discountAmount;
+                                
+                                document.getElementById('preview_original_price').textContent = price.toLocaleString('id-ID');
+                                document.getElementById('preview_percentage_value').textContent = percentage.toFixed(2);
+                                document.getElementById('preview_percentage_amount').textContent = discountAmount.toLocaleString('id-ID');
+                                document.getElementById('preview_percentage_final').textContent = finalPrice.toLocaleString('id-ID');
+                                document.getElementById('percentage_preview').style.display = percentage > 0 && price > 0 ? 'block' : 'none';
+                            } else if (type === 'fixed') {
+                                const discount = parseFloat(fixedInput.value) || 0;
+                                const finalPrice = Math.max(0, price - discount);
+                                
+                                document.getElementById('preview_fixed_original_price').textContent = price.toLocaleString('id-ID');
+                                document.getElementById('preview_fixed_amount').textContent = discount.toLocaleString('id-ID');
+                                document.getElementById('preview_fixed_final').textContent = finalPrice.toLocaleString('id-ID');
+                                document.getElementById('fixed_preview').style.display = discount > 0 && price > 0 ? 'block' : 'none';
+                            }
+                        }
+                        
+                        // Event listeners
+                        discountType.addEventListener('change', toggleDiscountFields);
+                        priceInput.addEventListener('input', updatePreview);
+                        percentageInput.addEventListener('input', updatePreview);
+                        fixedInput.addEventListener('input', updatePreview);
+                        
+                        // Initialize
+                        toggleDiscountFields();
+                    });
+                    </script>
+
                     <!-- Gambar Produk Saat Ini -->
                     @if($product->image)
                     <div class="form-group">

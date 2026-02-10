@@ -470,9 +470,70 @@
                     </div>
                 </div>
 
-                <div class="product-price">
-                    Rp <span id="item-price">{{ number_format($product->price, 0, ',', '.') }}</span> / {{ $product->unit_label }}
-                </div>
+                <!-- Ganti bagian product-price dengan kode berikut -->
+
+                @if($product->hasDiscount())
+                    <!-- Jika ada diskon -->
+                    <div style="margin-bottom: 1.5rem;">
+                        <!-- Discount Badge -->
+                        <div style="display: inline-block; background: linear-gradient(135deg, #FF6B35 0%, #FF8C61 100%); color: white; padding: 0.5rem 1.2rem; border-radius: 25px; font-weight: 700; font-size: 0.95rem; margin-bottom: 1rem; box-shadow: 0 3px 10px rgba(255, 107, 53, 0.3);">
+                            <i class="fas fa-tag"></i> DISKON {{ $product->discount_label }}
+                        </div>
+                        
+                        <!-- Price comparison -->
+                        <div class="product-info-row" style="align-items: flex-start;">
+                            <span class="info-label">Harga:</span>
+                            <div>
+                                <!-- Original Price (crossed out) -->
+                                <div style="text-decoration: line-through; color: #999999; font-size: 1.1rem; margin-bottom: 0.25rem;">
+                                    Rp {{ number_format($product->price, 0, ',', '.') }}
+                                </div>
+                                
+                                <!-- Discounted Price (highlighted) -->
+                                <div style="font-size: 1.75rem; font-weight: 700; color: #10B981;">
+                                    Rp {{ number_format($product->final_price, 0, ',', '.') }}
+                                    <span style="font-size: 0.9rem; color: #666;"> / {{ $product->unit_label }}</span>
+                                </div>
+                                
+                                <!-- Savings amount -->
+                                <div style="font-size: 0.85rem; color: #FF6B35; font-weight: 600; margin-top: 0.25rem;">
+                                    <i class="fas fa-arrow-down"></i> Hemat Rp {{ number_format($product->discount_amount_rupiah, 0, ',', '.') }}!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @else
+                    <!-- Jika tidak ada diskon (harga normal) -->
+                    <div class="product-price">
+                        Rp <span id="item-price">{{ number_format($product->price, 0, ',', '.') }}</span> / {{ $product->unit_label }}
+                    </div>
+                @endif
+
+                <!-- Update JavaScript untuk handle harga dengan diskon -->
+                <script>
+                    // Update variable harga
+                    const productPrice = {{ $product->final_price ?? $product->price }}; // Gunakan final_price jika ada diskon
+                    const originalPrice = {{ $product->price }};
+                    const hasDiscount = {{ $product->hasDiscount() ? 'true' : 'false' }};
+                    
+                    // ... kode lainnya tetap sama ...
+                </script>
+
+                <!-- Style tambahan untuk discount badge animasi -->
+                <style>
+                @keyframes pulse-discount {
+                    0%, 100% {
+                        transform: scale(1);
+                    }
+                    50% {
+                        transform: scale(1.05);
+                    }
+                }
+
+                .discount-badge-animated {
+                    animation: pulse-discount 2s infinite;
+                }
+                </style>
 
                 <div class="action-buttons">
                     <button class="btn-primary" onclick="addToCart()">

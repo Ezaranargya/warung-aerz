@@ -23,7 +23,7 @@
             flex-direction: column;
         }
 
-        /* ✅ NAVBAR UNTUK AUTHENTICATED - WARNA BIRU */
+        /* NAVBAR UNTUK AUTHENTICATED - WARNA BIRU */
         .header-nav {
             background-color: #0F52BA;
             padding: 1rem 2rem;
@@ -108,11 +108,37 @@
             overflow: hidden;
             transition: all 0.3s;
             border: 1px solid #E0E0E0;
+            position: relative;
         }
 
         .product-card:hover {
             transform: translateY(-5px);
             box-shadow: 0 8px 16px rgba(0,0,0,0.12);
+        }
+
+        /* ✅ DISCOUNT BADGE - Kiri Atas */
+        .discount-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: linear-gradient(135deg, #FF6B35 0%, #FF8C61 100%);
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(255, 107, 53, 0.4);
+            animation: pulse-discount 2s infinite;
+        }
+
+        @keyframes pulse-discount {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
         }
 
         .product-image-container {
@@ -169,6 +195,27 @@
             font-weight: 700;
             color: #0F52BA;
             margin-bottom: 1rem;
+        }
+
+        /* ✅ Price dengan diskon */
+        .price-original {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .price-discounted {
+            color: #10B981;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .price-savings {
+            font-size: 0.75rem;
+            color: #FF6B35;
+            font-weight: 600;
         }
 
         .product-button {
@@ -277,7 +324,7 @@
     </style>
 </head>
 <body>
-    <!-- ✅✅✅ NAVBAR UNTUK AUTHENTICATED USERS -->
+    <!-- NAVBAR UNTUK AUTHENTICATED USERS -->
     <header class="header-nav">
         <div class="logo">Warung Aerz</div>
         <nav>
@@ -297,7 +344,7 @@
     </header>
 
     <main class="main-content">
-        <!-- ✅ Back button ke categories.index (BUKAN ke /) -->
+        <!-- Back button ke categories.index -->
         <a href="{{ route('categories.index') }}" class="back-button">
             <i class="fas fa-arrow-left"></i>
             Kembali
@@ -312,6 +359,13 @@
         <div class="product-grid">
             @foreach($products as $product)
             <div class="product-card">
+                <!-- ✅ DISCOUNT BADGE - Kiri Atas -->
+                @if($product->hasDiscount())
+                <div class="discount-badge">
+                    <i class="fas fa-tag"></i> {{ $product->discount_label }}
+                </div>
+                @endif
+
                 <div class="product-image-container">
                     @if($product->image)
                         <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="product-image">
@@ -319,6 +373,7 @@
                         <i class="fas fa-box product-image-placeholder"></i>
                     @endif
                 </div>
+                
                 <div class="product-info">
                     <h3 class="product-name">{{ $product->name }}</h3>
                     <p class="product-description">
@@ -328,9 +383,28 @@
                         <i class="fas fa-boxes"></i>
                         <span>Stok: {{ $product->stock }}</span>
                     </p>
-                    <p class="product-price">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
                     
-                    <!-- ✅✅✅ PENTING: UNTUK AUTHENTICATED Pakai route products.show (BUKAN showPublic) -->
+                    <!-- ✅ PRICE dengan diskon -->
+                    @if($product->hasDiscount())
+                        <div>
+                            <!-- Harga asli (coret) -->
+                            <p class="price-original">
+                                Rp {{ number_format($product->price, 0, ',', '.') }}
+                            </p>
+                            <!-- Harga setelah diskon -->
+                            <p class="price-discounted">
+                                Rp {{ number_format($product->final_price, 0, ',', '.') }}
+                            </p>
+                            <!-- Hemat -->
+                            <p class="price-savings">
+                                <i class="fas fa-arrow-down"></i> Hemat Rp {{ number_format($product->discount_amount_rupiah, 0, ',', '.') }}
+                            </p>
+                        </div>
+                    @else
+                        <p class="product-price">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
+                    @endif
+                    
+                    <!-- Link ke detail produk untuk authenticated -->
                     <a href="{{ route('products.show', $product->id) }}" class="product-button">
                         <i class="fas fa-eye"></i>
                         Lihat Detail

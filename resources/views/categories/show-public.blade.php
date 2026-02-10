@@ -52,30 +52,6 @@
             color: #0F52BA;
         }
 
-        .admin-portal-btn {
-            background-color: #0F52BA;
-            color: white;
-            padding: 0.7rem 1.5rem;
-            border-radius: 50px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.9rem;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            transition: all 0.3s;
-            box-shadow: 0 2px 8px rgba(15, 82, 186, 0.2);
-        }
-
-        .admin-portal-btn:hover {
-            background-color: #0D47A1;
-            box-shadow: 0 4px 12px rgba(15, 82, 186, 0.3);
-        }
-
-        .admin-portal-btn i {
-            font-size: 0.85rem;
-        }
-
         /* Main Content */
         .main-content {
             flex: 1;
@@ -150,7 +126,7 @@
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         }
 
-        /* ✅ STOCK BADGE */
+        /* ✅ STOCK BADGE - Kanan Atas */
         .stock-badge {
             position: absolute;
             top: 10px;
@@ -208,6 +184,31 @@
             50% {
                 opacity: 0.7;
                 transform: scale(1.08);
+            }
+        }
+
+        /* ✅ DISCOUNT BADGE - Kiri Atas */
+        .discount-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: linear-gradient(135deg, #FF6B35 0%, #FF8C61 100%);
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(255, 107, 53, 0.4);
+            animation: pulse-discount 2s infinite;
+        }
+
+        @keyframes pulse-discount {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
             }
         }
 
@@ -291,6 +292,28 @@
             font-size: 1.2rem;
             font-weight: 700;
             color: #0F52BA;
+            margin-bottom: 1rem;
+        }
+
+        /* ✅ Price dengan diskon */
+        .price-original {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .price-discounted {
+            color: #10B981;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .price-savings {
+            font-size: 0.75rem;
+            color: #FF6B35;
+            font-weight: 600;
             margin-bottom: 1rem;
         }
 
@@ -446,11 +469,18 @@
             @endphp
             
             <div class="product-card">
-                <!-- ✅ Stock Badge -->
+                <!-- ✅ STOCK BADGE - Kanan Atas -->
                 <div class="stock-badge stock-{{ $stockStatus }}">
                     <i class="fas {{ $stockIcon }}"></i>
                     {{ $stockBadgeText }}
                 </div>
+
+                <!-- ✅ DISCOUNT BADGE - Kiri Atas -->
+                @if($product->hasDiscount())
+                <div class="discount-badge">
+                    <i class="fas fa-tag"></i> {{ $product->discount_label }}
+                </div>
+                @endif
 
                 <div class="product-image-container">
                     @if($product->image)
@@ -476,7 +506,25 @@
                             @endif
                         </p>
                         
-                        <p class="product-price">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
+                        <!-- ✅ PRICE dengan diskon -->
+                        @if($product->hasDiscount())
+                            <div>
+                                <!-- Harga asli (coret) -->
+                                <p class="price-original">
+                                    Rp {{ number_format($product->price, 0, ',', '.') }}
+                                </p>
+                                <!-- Harga setelah diskon -->
+                                <p class="price-discounted">
+                                    Rp {{ number_format($product->final_price, 0, ',', '.') }}
+                                </p>
+                                <!-- Hemat -->
+                                <p class="price-savings">
+                                    <i class="fas fa-arrow-down"></i> Hemat Rp {{ number_format($product->discount_amount_rupiah, 0, ',', '.') }}
+                                </p>
+                            </div>
+                        @else
+                            <p class="product-price">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
+                        @endif
                         
                         @if($product->stock > 0)
                             <a href="{{ route('public.products.show', $product->id) }}" class="product-button">

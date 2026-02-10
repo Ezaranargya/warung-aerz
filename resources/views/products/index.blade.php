@@ -328,51 +328,77 @@
         <!-- Table Container -->
         <div class="table-container">
             <table>
-                <thead>
-                    <tr>
-                        <th>Nama</th>
-                        <th>Stok</th>
-                        <th>Gambar</th>
-                        <th>Harga</th>
-                        <th>Kategori</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($products ?? [] as $product)
-                    <tr>
-                        <td>{{ $product->name }}</td>
-                        <td>{{ $product->stock }}</td>
-                        <td>
-                            @if($product->image)
-                                <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="product-image">
-                            @else
-                                <div style="width: 50px; height: 50px; background-color: #E0E0E0; border-radius: 5px; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
-                                    <i class="fas fa-image" style="color: #999999;"></i>
-                                </div>
-                            @endif
-                        </td>
-                        <td>Rp.{{ number_format($product->price, 0, ',', '.') }}</td>
-                        <td>{{ $product->category->name ?? '-' }}</td>
-                        <td>
-                            <div class="action-buttons">
-                                <button class="btn-edit" onclick="editProduct({{ $product->id }})">Edit</button>
-                                <button class="btn-delete" onclick="deleteProduct({{ $product->id }})">Hapus</button>
+                <!-- Update thead untuk menambah kolom diskon -->
+            <thead>
+                <tr>
+                    <th>Nama</th>
+                    <th>Stok</th>
+                    <th>Gambar</th>
+                    <th>Harga</th>
+                    <th>Diskon</th> <!-- Kolom baru -->
+                    <th>Kategori</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+
+            <!-- Update tbody untuk menampilkan diskon -->
+            <tbody>
+                @forelse($products ?? [] as $product)
+                <tr>
+                    <td>{{ $product->name }}</td>
+                    <td>{{ $product->stock }}</td>
+                    <td>
+                        @if($product->image)
+                            <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="product-image">
+                        @else
+                            <div style="width: 50px; height: 50px; background-color: #E0E0E0; border-radius: 5px; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                                <i class="fas fa-image" style="color: #999999;"></i>
                             </div>
-                        </td>
-                    </tr>
-                    @empty
-                    <tr>
-                        <td colspan="6" style="text-align: center; padding: 3rem; color: #999999;">
-                            <i class="fas fa-box-open" style="font-size: 3rem; margin-bottom: 1rem; display: block;"></i>
-                            <p style="margin: 0;">Belum ada data barang</p>
-                            <a href="{{ route('products.create') }}" style="display: inline-block; margin-top: 1rem; color: #0F52BA; text-decoration: none;">
-                                <i class="fas fa-plus"></i> Tambah Barang Pertama
-                            </a>
-                        </td>
-                    </tr>
-                    @endforelse
-                </tbody>
+                        @endif
+                    </td>
+                    <td>
+                        @if($product->hasDiscount())
+                            <div style="text-align: center;">
+                                <div style="text-decoration: line-through; color: #999; font-size: 0.8rem;">
+                                    Rp {{ number_format($product->price, 0, ',', '.') }}
+                                </div>
+                                <div style="color: #10B981; font-weight: 700; font-size: 1rem;">
+                                    Rp {{ number_format($product->final_price, 0, ',', '.') }}
+                                </div>
+                            </div>
+                        @else
+                            Rp {{ number_format($product->price, 0, ',', '.') }}
+                        @endif
+                    </td>
+                    <td>
+                        @if($product->hasDiscount())
+                            <span style="background-color: #FF6B35; color: white; padding: 0.25rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; white-space: nowrap;">
+                                <i class="fas fa-tag"></i> {{ $product->discount_label }}
+                            </span>
+                        @else
+                            <span style="color: #999; font-size: 0.8rem;">-</span>
+                        @endif
+                    </td>
+                    <td>{{ $product->category->name ?? '-' }}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-edit" onclick="editProduct({{ $product->id }})">Edit</button>
+                            <button class="btn-delete" onclick="deleteProduct({{ $product->id }})">Hapus</button>
+                        </div>
+                    </td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 3rem; color: #999999;">
+                        <i class="fas fa-box-open" style="font-size: 3rem; margin-bottom: 1rem; display: block;"></i>
+                        <p style="margin: 0;">Belum ada data barang</p>
+                        <a href="{{ route('products.create') }}" style="display: inline-block; margin-top: 1rem; color: #0F52BA; text-decoration: none;">
+                            <i class="fas fa-plus"></i> Tambah Barang Pertama
+                        </a>
+                    </td>
+                </tr>
+                @endforelse
+            </tbody>
             </table>
         </div>
     </main>
